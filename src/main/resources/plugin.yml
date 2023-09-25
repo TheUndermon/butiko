@@ -1,0 +1,10 @@
+name: Butiko
+version: ${project.version}
+main: me.undermon.Butiko
+description: ${project.description}
+api-version: '1.13'
+commands:
+    butiko:
+        aliases: [bk]
+    shop:
+      usage: ""
