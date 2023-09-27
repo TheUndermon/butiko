@@ -18,6 +18,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 
 public abstract class Shop {
@@ -47,19 +48,19 @@ public abstract class Shop {
 
 	public TransactionResult buy(Player client, Economy economy) {
 		if (this.buyPrice() == 0) {
-			return TransactionResult.SELL_ONLY;
+			return TransactionResult.Builder.sellOnly().build();
 		}
 
 		if (this.stock() < this.product.getMaxStackSize()) {
-			return TransactionResult.NO_STOCK;
+			return TransactionResult.Builder.noStock().build();
 		}
 
 		if (!economy.has(client, this.buyPrice())) {
-			return TransactionResult.CLIENT_NO_FUNDS;
+			return TransactionResult.Builder.clientNoFunds().build();
 		}
 
 		if (capacityOf(client, product) < this.product.getMaxStackSize()) {
-			return TransactionResult.CLIENT_NO_SPACE;
+			return TransactionResult.Builder.clientNoSpace().build();
 		}
 
 		economy.withdrawPlayer(client, this.sellPrice());
@@ -67,26 +68,29 @@ public abstract class Shop {
 
 		this.afterBuy(client, economy);
 
-		return TransactionResult.BOUGHT_SUCCESFULLY;
+		return TransactionResult.Builder.boughtSuccesfully().
+			addArg("NAMESPACE").
+			addArg(Component.translatable(product).toString()).
+			build();
 	}
 
 	protected abstract void afterBuy(Player client, Economy economy);
 
 	public TransactionResult sell(Player client, Economy economy) {
 		if (this.sellPrice() == 0) {
-			return TransactionResult.BUY_ONLY;
+			return TransactionResult.Builder.buyOnly().build();
 		}
 
 		if (this.stock() < this.product.getMaxStackSize()) {
-			return TransactionResult.NO_STOCK;
+			return TransactionResult.Builder.noStock().build();
 		}
 
 		if (!economy.has(client, this.sellPrice())) {
-			return TransactionResult.CLIENT_NO_FUNDS;
+			return TransactionResult.Builder.clientNoFunds().build();
 		}
 
 		if (capacityOf(client, product) < this.product.getMaxStackSize()) {
-			return TransactionResult.CLIENT_NO_SPACE;
+			return TransactionResult.Builder.clientNoSpace().build();
 		}
 
 		economy.depositPlayer(client, this.sellPrice());
@@ -94,7 +98,10 @@ public abstract class Shop {
 
 		this.afterSell(client, economy);
 
-		return TransactionResult.SOLD_SUCCESFULLY;
+		return TransactionResult.Builder.soldSuccesfully().
+			addArg("NAMESPACE").
+			addArg(Component.translatable(product).toString()).
+			build();
 	}
 
 	protected abstract void afterSell(Player client, Economy economy);
@@ -144,7 +151,7 @@ public abstract class Shop {
 	}
 
 	public static boolean isShop(ItemFrame itemframe) {
-		return Objects.requireNonNull(itemframe, "itemframe is not a shop").getPersistentDataContainer().has(OWNER);
+		return Objects.requireNonNull(itemframe, "itemframe is not a shop").getPersistentDataContainer().has(ADMIN, PersistentDataType.BOOLEAN);
 	}
 
 	public static PossibleShop at(ItemFrame itemFrame) {

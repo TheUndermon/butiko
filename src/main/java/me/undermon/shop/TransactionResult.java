@@ -1,37 +1,77 @@
 package me.undermon.shop;
 
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 import net.kyori.adventure.text.Component;
 
-public enum TransactionResult {
-	BOUGHT_SUCCESFULLY(true),
-	SOLD_SUCCESFULLY(true),
-	BUY_ONLY,
-	SELL_ONLY,
-	NO_STOCK,
-	SHOP_NO_FUNDS,
-	SHOP_NO_SPACE,
-	CLIENT_NO_FUNDS,
-	CLIENT_NO_SPACE;
-
-	private boolean isSuccess = false;
-	private String key = "transaction.%s".formatted(this.toString().toLowerCase());
-
-	TransactionResult () {}
-
-	TransactionResult (boolean isSuccess) {
-		this.isSuccess = isSuccess;
-	}
+public record TransactionResult(TransactionResultType type, List<Component> args) {
 
 	public boolean isSuccess() {
-		return isSuccess;
+		return type.isSuccess();
 	}
 
 	public Component message(Locale locale) {
-		String translatedMessage = ResourceBundle.getBundle("butiko", locale).getString(key);
+		String translatedMessage = ResourceBundle.getBundle("butiko", locale).getString(type.translationKey());
 
-		return Component.text(translatedMessage);
+		return Component.text(MessageFormat.format(translatedMessage, args));
+	}
+
+	protected static final class Builder {
+		private TransactionResultType withType;
+		private List<Component> withArgs = new ArrayList<>();
+		
+		public Builder(TransactionResultType type) {
+			this.withType = type;
+		}
+
+		public static Builder boughtSuccesfully() {
+			return new Builder(TransactionResultType.BOUGHT_SUCCESFULLY);
+		}
+
+		public static Builder soldSuccesfully() {
+			return new Builder(TransactionResultType.SOLD_SUCCESFULLY);
+		}
+	
+		public static Builder buyOnly() {
+			return new Builder(TransactionResultType.BUY_ONLY);
+		}
+
+		public static Builder sellOnly() {
+			return new Builder(TransactionResultType.SELL_ONLY);
+		}
+
+		public static Builder noStock() {
+			return new Builder(TransactionResultType.NO_STOCK);
+		}
+
+		public static Builder shopNoFunds() {
+			return new Builder(TransactionResultType.SHOP_NO_FUNDS);
+		}
+
+		public static Builder shopNoSpace() {
+			return new Builder(TransactionResultType.SHOP_NO_SPACE);
+		}
+
+		public static Builder clientNoFunds() {
+			return new Builder(TransactionResultType.CLIENT_NO_FUNDS);
+		}
+
+		public static Builder clientNoSpace() {
+			return new Builder(TransactionResultType.CLIENT_NO_SPACE);
+		}
+
+		public Builder addArg(Component arg) {
+			this.withArgs.add(arg);
+
+			return this;
+		}
+
+		public TransactionResult build() {
+			return new TransactionResult(this.withType, this.withArgs);
+		}
 	}
 }
