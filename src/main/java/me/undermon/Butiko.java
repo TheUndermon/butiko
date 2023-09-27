@@ -1,9 +1,11 @@
 package me.undermon;
 
-import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class Butiko extends JavaPlugin {
+import revxrsal.commands.bukkit.BukkitCommandHandler;
+import revxrsal.commands.process.ResponseHandler;
+
+public final class Butiko extends JavaPlugin {
 	@Override
 	public void onLoad() {
 
@@ -13,10 +15,11 @@ public class Butiko extends JavaPlugin {
 	public void onEnable() {
 		this.getServer().getPluginManager().registerEvents(new PlayerInteractWithItemFrameListener(), this);
 
-		PluginCommand command = this.getCommand("shop");
-		ShopCommand shopCommand = new ShopCommand();
-		command.setExecutor(shopCommand);
-		command.setTabCompleter(shopCommand);
+		
+		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
+
+		commandHandler.registerResponseHandler(String.class, ResponseHandler::reply);
+		commandHandler.register(new ShopCommand());
 	}
 
 	@Override

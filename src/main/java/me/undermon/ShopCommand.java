@@ -1,55 +1,76 @@
 package me.undermon;
 
-import java.util.List;
-import java.util.logging.Logger;
-
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import me.undermon.shop.PossibleShop;
+import me.undermon.shop.Shop;
+import revxrsal.commands.annotation.Command;
+import revxrsal.commands.annotation.Default;
+import revxrsal.commands.annotation.Flag;
+import revxrsal.commands.annotation.Subcommand;
+import revxrsal.commands.annotation.Switch;
 
-public class ShopCommand implements CommandExecutor, TabCompleter{
+@Command("shop")
+public final class ShopCommand {
 
-	@Override
-	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-		if (!(sender instanceof Player)) {
-			sender.sendMessage(Component.text("Only players can execute this command").color(NamedTextColor.RED));
-			return false;
-		}
+	@Subcommand("create")
+	public String create(Player player, @Default("1") @Flag("amount") int amount, @Default("0") @Flag("buy") double buyPrince,
+		@Default("0") @Flag("sell") double sellPrice, @Switch("admin") boolean isAdmin) {
 
-		Player player = (Player) sender;
+		Entity target = player.getTargetEntity(4);
+		if (target != null && target instanceof ItemFrame itemFrame) {
+			PossibleShop possibleShop = Shop.createAt(itemFrame, player, amount, buyPrince, sellPrice, isAdmin);
 
-		Entity targetEntity = player.getTargetEntity(5);
-		
-		if (targetEntity != null && targetEntity.getType() == EntityType.ITEM_FRAME) {
-			sender.sendMessage(Component.text("You are looking at a itemframe").color(NamedTextColor.GREEN));
-
-			Logger.getLogger("Butiko").info("label: " + label);
-
-			for (String arg : args) {
-				
-			}
-
-
-
-
-			return true;
+			return possibleShop.response().message(player.locale()).toString();
 		} else {
-			sender.sendMessage(Component.text("You are not looking at a itemframe").color(NamedTextColor.YELLOW));
-			return false;
+			return "Look at the itemframe you want to use as a shop";
 		}
-
 	}
 
-	@Override
-	public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-		return List.of();
+	@Subcommand("remove")
+	public String remove(Player player) {
+		Entity target = player.getTargetEntity(4);
+		if (target != null && target instanceof ItemFrame itemFrame) {
+
+			return Shop.removeAt(itemFrame).message(player.locale()).toString();
+		} else {
+			return "Look at the itemframe of the shop you want to remove";
+		}
 	}
-	
+
+	@Subcommand("info")
+	public String info(Player player) {
+		Entity target = player.getTargetEntity(4);
+		if (target != null && target instanceof ItemFrame itemFrame) {
+			PossibleShop possibleShop = Shop.at((ItemFrame) target);
+			
+			if (possibleShop.isSuccess()) {
+				Shop shop = possibleShop.shop();
+
+				return getDebug(shop);
+			} else {
+
+				return possibleShop.response().message(player.locale()).toString();
+			}
+		} else {
+
+			return "Look at the shop itemframe you want information";
+		}
+	}
+
+	private String getDebug(Shop shop) {
+		StringBuilder builder = new StringBuilder();
+
+		builder.append("owner: " + shop.owner()).append("\n").
+			append("product: " + shop.product().getType()).append("\n").	
+			append("amount: " + shop.amount()).append("\n").
+			append("buy: " + shop.buyPrice()).append("\n").
+			append("sell: " + shop.sellPrice()).append("\n").
+			append("admin: " + shop.isAdmin()).append("\n");
+
+		return builder.toString();
+	}
+
 }
