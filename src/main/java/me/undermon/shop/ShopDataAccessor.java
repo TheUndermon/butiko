@@ -15,7 +15,6 @@ import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
 import me.undermon.Butiko;
-// TODO
 class ShopDataAccessor {
 	private static final Plugin PLUGIN = Butiko.getInstance();
 	private static final NamespacedKey ADMIN = new NamespacedKey(PLUGIN, "admin");
@@ -24,37 +23,34 @@ class ShopDataAccessor {
 	private static final NamespacedKey AMOUNT = new NamespacedKey(PLUGIN, "amount");
 	private static final NamespacedKey OWNER = new NamespacedKey(PLUGIN, "owner");
 	private static final NamespacedKey PARTICLE_ID = new NamespacedKey(PLUGIN, "particleid");
-	private PersistentDataContainer data;
 
-	public ShopDataAccessor(ItemFrame itemFrame) {
-		this.data = Objects.requireNonNull(itemFrame).getPersistentDataContainer();
+	private ShopDataAccessor() {}
+
+	public static  double buyPrice(ItemFrame itemFrame) {
+		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(BUY, PersistentDataType.DOUBLE);
 	}
 
-	public double buyPrice() {
-		return this.data.get(BUY, PersistentDataType.DOUBLE);
+	public static  double sellPrice(ItemFrame itemFrame) {
+		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(SELL, PersistentDataType.DOUBLE);
 	}
 
-	public double sellPrice() {
-		return this.data.get(SELL, PersistentDataType.DOUBLE);
+	public static  void setBuyPrice(double price, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(BUY, PersistentDataType.DOUBLE, price);
 	}
 
-	public void setBuyPrice(double price) {
-		this.data.set(BUY, PersistentDataType.DOUBLE, price);
+	public static  void setSellPrice(double price, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(SELL, PersistentDataType.DOUBLE, price);
 	}
 
-	public void setSellPrice(double price) {
-		this.data.set(SELL, PersistentDataType.DOUBLE, price);
+	public static  void setOwner(OfflinePlayer player, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(OWNER, PersistentDataType.BYTE_ARRAY, serializeOfflinePlayer(player));
 	}
 
-	public void setOwner(OfflinePlayer player) {
-		this.data.set(OWNER, PersistentDataType.BYTE_ARRAY, serializeOfflinePlayer(player));
+	public static  OfflinePlayer owner(ItemFrame itemFrame) {
+			return deserializeOfflinePlayer(Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(OWNER, PersistentDataType.BYTE_ARRAY));
 	}
 
-	public OfflinePlayer owner() {
-			return deserializeOfflinePlayer(this.data.get(OWNER, PersistentDataType.BYTE_ARRAY));
-	}
-
-	public static byte[] serializeOfflinePlayer(OfflinePlayer player) {
+	public static  byte[] serializeOfflinePlayer(OfflinePlayer player) {
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
 		try (var objectOutput = new BukkitObjectOutputStream(outputStream)) {
@@ -79,32 +75,28 @@ class ShopDataAccessor {
 		}
 	}
 
-	public int amount() {
-		return this.data.get(AMOUNT, PersistentDataType.INTEGER);
+	public static  int amount(ItemFrame itemFrame) {
+		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(AMOUNT, PersistentDataType.INTEGER);
 	}
 
-	public void setAmount(int amount) {
-		this.data.set(AMOUNT, PersistentDataType.INTEGER, amount);
-	}
-
-	public boolean isAdmin() {
-		return this.data.get(ADMIN, PersistentDataType.BOOLEAN);
+	public static  void setAmount(int amount, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(AMOUNT, PersistentDataType.INTEGER, amount);
 	}
 
 	public static boolean isAdmin(ItemFrame itemFrame) {
-		return itemFrame.getPersistentDataContainer().get(ADMIN, PersistentDataType.BOOLEAN);
+		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(ADMIN, PersistentDataType.BOOLEAN);
 	}
 
-	public void setAdmin(boolean isAdmin) {
-		this.data.set(ADMIN, PersistentDataType.BOOLEAN, isAdmin);
+	public static  void setAdmin(boolean isAdmin, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(ADMIN, PersistentDataType.BOOLEAN, isAdmin);
 	}
 
-	public int particleId() {
-		return this.data.get(PARTICLE_ID, PersistentDataType.INTEGER);
+	public static  int particleId(ItemFrame itemFrame) {
+		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(PARTICLE_ID, PersistentDataType.INTEGER);
 	}
 
-	public void setParticleId(int id) {
-		this.data.set(PARTICLE_ID, PersistentDataType.INTEGER, id);
+	public static  void setParticleId(int id, ItemFrame itemFrame) {
+		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(PARTICLE_ID, PersistentDataType.INTEGER, id);
 	}
 
 	public static boolean isShop(ItemFrame itemframe) {

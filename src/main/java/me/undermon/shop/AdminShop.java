@@ -14,11 +14,9 @@ import net.milkbowl.vault.economy.Economy;
 
 final class AdminShop implements Shop {
 	private ItemFrame itemFrame;
-	private ShopDataAccessor data;
 
 	public AdminShop(ItemFrame itemFrame) {
 		this.itemFrame = Objects.requireNonNull(itemFrame);
-		this.data = new ShopDataAccessor(itemFrame);
 	}
 
 	private void validShopOrThrow() {
@@ -45,42 +43,42 @@ final class AdminShop implements Shop {
 	public double buyPrice() {
 		this.validShopOrThrow();
 
-		return this.data.buyPrice();
+		return ShopDataAccessor.buyPrice(itemFrame);
 	}
 
 	@Override
 	public double sellPrice() {
 		this.validShopOrThrow();
 
-		return this.data.sellPrice();
+		return ShopDataAccessor.sellPrice(itemFrame);
 	}
 
 	@Override
 	public void setBuyPrice(double price) {
 		this.validShopOrThrow();
 
-		this.data.setBuyPrice(price);
+		ShopDataAccessor.setBuyPrice(price, itemFrame);
 	}
 
 	@Override
 	public void setSellPrice(double price) {
 		this.validShopOrThrow();
 
-		this.data.setSellPrice(price);
+		ShopDataAccessor.setSellPrice(price, itemFrame);
 	}
 
 	@Override
 	public int amount() {
 		this.validShopOrThrow();
 
-		return this.data.amount();
+		return ShopDataAccessor.amount(itemFrame);
 	}
 
 	@Override
 	public ManagingResult setAmount(int amount) {
 		this.validShopOrThrow();
 
-		this.data.setAmount(amount);
+		ShopDataAccessor.setAmount(amount, itemFrame);
 
 		return ManagingResult.valueUpdated();
 	}
@@ -96,21 +94,21 @@ final class AdminShop implements Shop {
 	public boolean isAdmin() {
 		this.validShopOrThrow();
 
-		return this.isAdmin();
+		return true;
 	}
 
 	@Override
 	public OfflinePlayer owner() {
 		this.validShopOrThrow();
 
-		return this.data.owner();
+		return ShopDataAccessor.owner(itemFrame);
 	}
 
 	@Override
 	public ItemStack product() {
 		this.validShopOrThrow();
 
-		return this.itemFrame.getItem().asQuantity(this.data.amount());
+		return this.itemFrame.getItem().asQuantity(ShopDataAccessor.amount(itemFrame));
 	}
 
 	@Override
@@ -121,17 +119,24 @@ final class AdminShop implements Shop {
 		ShopDataAccessor.clear(itemFrame);
 	}
 
+	@Override
 	public void startParticles() {
 		this.validShopOrThrow();
 
 		int id = ShopParticle.start(this.itemFrame);
-		this.data.setParticleId(id);
+		ShopDataAccessor.setParticleId(id, itemFrame);
 	}
 
+	@Override
 	public void stopParticles() {
 		this.validShopOrThrow();
 
-		ShopParticle.stop(this.data.particleId());
+		ShopParticle.stop(ShopDataAccessor.particleId(itemFrame));
+	}
+
+	@Override
+	public String toString() {
+		return ShopUtil.print(this);
 	}
 
 	public static ManagingResult createAt(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice) {
@@ -143,7 +148,7 @@ final class AdminShop implements Shop {
 			return ManagingResult.emptyItemFrame();
 		}
 
-		if (!ProductUtil.isValidAmount(itemFrame.getItem(), amount)) {
+		if (!ShopUtil.isValidAmount(itemFrame.getItem(), amount)) {
 			return ManagingResult.invalidAmount();
 		}
 

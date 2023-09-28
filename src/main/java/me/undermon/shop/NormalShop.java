@@ -20,89 +20,130 @@ import net.milkbowl.vault.economy.Economy;
 
 final class NormalShop implements Shop {
 	private ItemFrame itemFrame;
-	private ShopDataAccessor data;
 
 
 	public NormalShop(ItemFrame itemFrame) {
 		this.itemFrame = Objects.requireNonNull(itemFrame);
-		this.data = new ShopDataAccessor(itemFrame);
+	}
+
+	private void validShopOrThrow() {
+		if (!ShopDataAccessor.isShop(itemFrame)) {
+			throw new IllegalStateException();
+		}
 	}
 
 	@Override
 	public TransactionResult buy(Player client, Economy economy) {
+		this.validShopOrThrow();
+
 		return TransactionResult.noStock();
 	}
 
 	@Override
 	public TransactionResult sell(Player client, Economy economy) {
+		this.validShopOrThrow();
+
 		return TransactionResult.noStock();
 	}
 
 	@Override
 	public double buyPrice() {
-		return this.data.buyPrice();
+		this.validShopOrThrow();
+
+		return ShopDataAccessor.buyPrice(itemFrame);
 	}
 
 	@Override
 	public double sellPrice() {
-		return this.data.sellPrice();
+		this.validShopOrThrow();
+
+		return ShopDataAccessor.sellPrice(itemFrame);
 	}
 
 	@Override
 	public void setBuyPrice(double price) {
-		this.data.setBuyPrice(price);
+		this.validShopOrThrow();
+
+		ShopDataAccessor.setBuyPrice(price, itemFrame);
 	}
 
 	@Override
 	public void setSellPrice(double price) {
-		this.data.setSellPrice(price);
+		this.validShopOrThrow();
+
+		ShopDataAccessor.setSellPrice(price, itemFrame);
 	}
 
 	@Override
 	public int amount() {
-		return this.data.amount();
+		this.validShopOrThrow();
+
+		return ShopDataAccessor.amount(itemFrame);
 	}
 
 	@Override
 	public ManagingResult setAmount(int amount) {
-		this.data.setAmount(amount);
+		this.validShopOrThrow();
+
+		ShopDataAccessor.setAmount(amount, itemFrame);
 
 		return ManagingResult.valueUpdated();
 	}
 
 	@Override
 	public int stock() {
+		this.validShopOrThrow();
+
 		return Integer.MAX_VALUE;
 	}
 
 	@Override
 	public boolean isAdmin() {
-		return this.isAdmin();
+		this.validShopOrThrow();
+
+		return false;
 	}
 
 	@Override
 	public OfflinePlayer owner() {
-		return this.data.owner();
+		this.validShopOrThrow();
+
+		return ShopDataAccessor.owner(itemFrame);
 	}
 
 	@Override
 	public ItemStack product() {
-		return this.itemFrame.getItem().asQuantity(this.data.amount());
-	}
+		this.validShopOrThrow();
 
-	public void startParticles() {
-		int id = ShopParticle.start(this.itemFrame);
-		this.data.setParticleId(id);
-	}
-
-	public void stopParticles() {
-		ShopParticle.stop(this.data.particleId());
+		return this.itemFrame.getItem().asQuantity(ShopDataAccessor.amount(itemFrame));
 	}
 
 	@Override
 	public void remove() {
+		this.validShopOrThrow();
+
 		this.stopParticles();
 		ShopDataAccessor.clear(itemFrame);
+	}
+
+	@Override
+	public void startParticles() {
+		this.validShopOrThrow();
+
+		int id = ShopParticle.start(this.itemFrame);
+		ShopDataAccessor.setParticleId(id, itemFrame);
+	}
+
+	@Override
+	public void stopParticles() {
+		this.validShopOrThrow();
+
+		ShopParticle.stop(ShopDataAccessor.particleId(itemFrame));
+	}
+
+	@Override
+	public String toString() {
+		return ShopUtil.print(this);
 	}
 
 	/**
@@ -150,7 +191,7 @@ final class NormalShop implements Shop {
 			return ManagingResult.emptyItemFrame();
 		}
 
-		if (!ProductUtil.isValidAmount(itemFrame.getItem(), amount)) {
+		if (!ShopUtil.isValidAmount(itemFrame.getItem(), amount)) {
 			return ManagingResult.invalidAmount();
 		}
 
