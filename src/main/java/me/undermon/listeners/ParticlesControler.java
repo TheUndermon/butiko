@@ -1,8 +1,7 @@
-package me.undermon.shop;
+package me.undermon.listeners;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
@@ -11,9 +10,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 
+import me.undermon.shop.Shop;
 import me.undermon.shop.results.ManagingResult;
 
-public final class ParticleLifeManager implements  Listener{
+public final class ParticlesControler implements  Listener{
 
 	@EventHandler(ignoreCancelled = true)
 	public void start(EntitiesLoadEvent event) {

@@ -6,6 +6,7 @@ import me.undermon.shop.Shop;
 import net.kyori.adventure.text.Component;
 
 public record ManagingResult(ManagingResultType type, Shop shop, List<Component> args) {
+
 	public boolean isSuccess() {
 		return type.isSuccess();
 	}

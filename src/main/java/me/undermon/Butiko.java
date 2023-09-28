@@ -2,7 +2,8 @@ package me.undermon;
 
 import org.bukkit.plugin.java.JavaPlugin;
 
-import me.undermon.shop.ParticleLifeManager;
+import me.undermon.listeners.ParticlesControler;
+import me.undermon.listeners.PlayerInteractWithItemFrameListener;
 import revxrsal.commands.bukkit.BukkitCommandHandler;
 import revxrsal.commands.process.ResponseHandler;
 
@@ -20,7 +21,7 @@ public final class Butiko extends JavaPlugin {
 		instance = this;
 
 		this.getServer().getPluginManager().registerEvents(new PlayerInteractWithItemFrameListener(), this);
-		this.getServer().getPluginManager().registerEvents(new ParticleLifeManager(), this);
+		this.getServer().getPluginManager().registerEvents(new ParticlesControler(), this);
 		
 		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
 

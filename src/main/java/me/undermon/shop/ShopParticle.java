@@ -9,7 +9,10 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import me.undermon.Butiko;
+
 class ShopParticle extends BukkitRunnable {
+	private static final Plugin PLUGIN = Butiko.getInstance();
 	private Location particleLocation;
 	private double spreadZ;
 	private double spreadY;
@@ -41,14 +44,11 @@ class ShopParticle extends BukkitRunnable {
 		this.world.spawnParticle(Particle.COMPOSTER, particleLocation, 1, spreadX, spreadY, spreadZ);
 	}
 
-	public static int start(ItemFrame itemFrame, Plugin plugin) {
-		int taskId = new ShopParticle(itemFrame).runTaskTimer(plugin, 0, 20).getTaskId();
-		System.out.println("CREATED: " + taskId);
-		return taskId;
+	public static int start(ItemFrame itemFrame) {
+		return new ShopParticle(itemFrame).runTaskTimer(PLUGIN, 0, 20).getTaskId();
 	}
 
 	public static void stop(int id) {
-		System.out.println("CANCELLED: " + id);
 		Bukkit.getScheduler().cancelTask(id);
 	}
 }

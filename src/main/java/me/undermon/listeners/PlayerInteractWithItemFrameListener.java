@@ -1,4 +1,4 @@
-package me.undermon;
+package me.undermon.listeners;
 
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.event.EventHandler;
@@ -42,7 +42,7 @@ public final class PlayerInteractWithItemFrameListener implements Listener {
 			ManagingResult result = Shop.at(itemFrame);
 	
 			if (result.isSuccess()) {
-				 Shop.removeAt(result.shop().getItemFrame());
+				 result.shop().remove();
 			}
 		}
 	}
