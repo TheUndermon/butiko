@@ -7,7 +7,7 @@ import net.milkbowl.vault.economy.Economy;
 
 final class AdminShop extends Shop {
 
-	public AdminShop(ItemFrame itemFrame) {
+	protected AdminShop(ItemFrame itemFrame) {
 		super(itemFrame);
 	}
 

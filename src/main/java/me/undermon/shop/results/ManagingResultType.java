@@ -1,11 +1,6 @@
-package me.undermon.shop;
+package me.undermon.shop.results;
 
-import java.util.Locale;
-import java.util.ResourceBundle;
-
-import net.kyori.adventure.text.Component;
-
-public enum ManagingResult {
+public enum ManagingResultType {
 	SHOP_CREATED(true),
 	SHOP_FOUND(true),
 	SHOP_REMOVED(true),
@@ -22,9 +17,9 @@ public enum ManagingResult {
 	private boolean isSuccess = false;
 	private String key = "managing.%s".formatted(this.toString().toLowerCase());
 
-	ManagingResult () {}
+	ManagingResultType () {}
 
-	ManagingResult (boolean isSuccess) {
+	ManagingResultType (boolean isSuccess) {
 		this.isSuccess = isSuccess;
 	}
 
@@ -32,9 +27,7 @@ public enum ManagingResult {
 		return isSuccess;
 	}
 
-	public Component message(Locale locale) {
-		String translatedMessage = ResourceBundle.getBundle("butiko", locale).getString(key);
-
-		return Component.text(translatedMessage);
+	protected String translationKey() {
+		return this.key;
 	}
 }

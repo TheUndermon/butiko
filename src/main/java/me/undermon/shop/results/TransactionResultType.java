@@ -1,4 +1,4 @@
-package me.undermon.shop;
+package me.undermon.shop.results;
 
 public enum TransactionResultType {
 	BOUGHT_SUCCESFULLY(true),

@@ -17,23 +17,31 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
 
+import me.undermon.Butiko;
+import me.undermon.shop.results.ManagingResult;
+import me.undermon.shop.results.ManagingResultType;
+import me.undermon.shop.results.TransactionResult;
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 
 public abstract class Shop {
-	private static final String NAMESPACE = "butiko";
-	private static final NamespacedKey ADMIN = new NamespacedKey(NAMESPACE, "admin");
-	private static final NamespacedKey SELL = new NamespacedKey(NAMESPACE, "sell");
-	private static final NamespacedKey BUY = new NamespacedKey(NAMESPACE, "buy");
-	private static final NamespacedKey AMOUNT = new NamespacedKey(NAMESPACE, "amount");
-	private static final NamespacedKey OWNER = new NamespacedKey(NAMESPACE, "owner");
+	private static final Plugin PLUGIN = Butiko.getInstance();
+	private static final NamespacedKey ADMIN = new NamespacedKey(PLUGIN, "admin");
+	private static final NamespacedKey SELL = new NamespacedKey(PLUGIN, "sell");
+	private static final NamespacedKey BUY = new NamespacedKey(PLUGIN, "buy");
+	private static final NamespacedKey AMOUNT = new NamespacedKey(PLUGIN, "amount");
+	private static final NamespacedKey OWNER = new NamespacedKey(PLUGIN, "owner");
+	private static final NamespacedKey PARTICLE_ID = new NamespacedKey(PLUGIN, "particleid");
 	protected ItemStack product;
 	protected PersistentDataContainer data;
+	private ItemFrame itemFrame;
 	
 	protected Shop(ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame);
 
+		this.itemFrame = itemFrame;
 		this.data = itemFrame.getPersistentDataContainer();
 		this.product = itemFrame.getItem().asQuantity(this.data.get(AMOUNT, PersistentDataType.INTEGER));
 	}
@@ -48,19 +56,19 @@ public abstract class Shop {
 
 	public TransactionResult buy(Player client, Economy economy) {
 		if (this.buyPrice() == 0) {
-			return TransactionResult.Builder.sellOnly().build();
+			return TransactionResult.sellOnly();
 		}
 
 		if (this.stock() < this.product.getMaxStackSize()) {
-			return TransactionResult.Builder.noStock().build();
+			return TransactionResult.noStock();
 		}
 
 		if (!economy.has(client, this.buyPrice())) {
-			return TransactionResult.Builder.clientNoFunds().build();
+			return TransactionResult.clientNoFunds();
 		}
 
 		if (capacityOf(client, product) < this.product.getMaxStackSize()) {
-			return TransactionResult.Builder.clientNoSpace().build();
+			return TransactionResult.clientNoSpace();
 		}
 
 		economy.withdrawPlayer(client, this.sellPrice());
@@ -68,29 +76,27 @@ public abstract class Shop {
 
 		this.afterBuy(client, economy);
 
-		return TransactionResult.Builder.boughtSuccesfully().
-			addArg("NAMESPACE").
-			addArg(Component.translatable(product).toString()).
-			build();
+		return TransactionResult.boughtSuccesfully(Component.translatable(product), Component.text(product.getMaxStackSize()),
+			Component.text(buyPrice()));
 	}
 
 	protected abstract void afterBuy(Player client, Economy economy);
 
 	public TransactionResult sell(Player client, Economy economy) {
 		if (this.sellPrice() == 0) {
-			return TransactionResult.Builder.buyOnly().build();
+			return TransactionResult.buyOnly();
 		}
 
 		if (this.stock() < this.product.getMaxStackSize()) {
-			return TransactionResult.Builder.noStock().build();
+			return TransactionResult.noStock();
 		}
 
 		if (!economy.has(client, this.sellPrice())) {
-			return TransactionResult.Builder.clientNoFunds().build();
+			return TransactionResult.clientNoFunds();
 		}
 
 		if (capacityOf(client, product) < this.product.getMaxStackSize()) {
-			return TransactionResult.Builder.clientNoSpace().build();
+			return TransactionResult.clientNoSpace();
 		}
 
 		economy.depositPlayer(client, this.sellPrice());
@@ -98,10 +104,8 @@ public abstract class Shop {
 
 		this.afterSell(client, economy);
 
-		return TransactionResult.Builder.soldSuccesfully().
-			addArg("NAMESPACE").
-			addArg(Component.translatable(product).toString()).
-			build();
+		return TransactionResult.soldSuccesfully(Component.translatable(product), Component.text(product.getMaxStackSize()),
+			Component.text(buyPrice()));
 	}
 
 	protected abstract void afterSell(Player client, Economy economy);
@@ -132,13 +136,13 @@ public abstract class Shop {
 		return this.data.get(AMOUNT, PersistentDataType.INTEGER); 
 	}
 
-	public ManagingResult amount(int amount) {
+	public ManagingResultType amount(int amount) {
 		if (isValidAmount(this.product, amount)) {
 			this.data.set(AMOUNT, PersistentDataType.INTEGER, amount);
 
-			return ManagingResult.VALUE_UPDATED;
+			return ManagingResultType.VALUE_UPDATED;
 		} else {
-			return ManagingResult.INVALID_AMOUNT;
+			return ManagingResultType.INVALID_AMOUNT;
 		}
 	}
 
@@ -147,14 +151,14 @@ public abstract class Shop {
 	}
 
 	private static boolean isAllowedContainer(Container container) {
-		return !(container instanceof Chest && container instanceof Barrel  && container instanceof ShulkerBox);
+		return container instanceof Chest || container instanceof Barrel || container instanceof ShulkerBox;
 	}
 
 	public static boolean isShop(ItemFrame itemframe) {
 		return Objects.requireNonNull(itemframe, "itemframe is not a shop").getPersistentDataContainer().has(ADMIN, PersistentDataType.BOOLEAN);
 	}
 
-	public static PossibleShop at(ItemFrame itemFrame) {
+	public static ManagingResult at(ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame);
 
 		PersistentDataContainer datacontainer = itemFrame.getPersistentDataContainer();
@@ -164,10 +168,10 @@ public abstract class Shop {
 		if (datacontainer.has(OWNER, PersistentDataType.STRING)) {
 			shop = (datacontainer.get(ADMIN, PersistentDataType.BOOLEAN)) ? new AdminShop(itemFrame) : new NormalShop(itemFrame);
 			
-			return new PossibleShop(ManagingResult.SHOP_FOUND, shop);
+			return ManagingResult.shopFound(shop);
 		} else {
 
-			return new PossibleShop(ManagingResult.SHOP_NOT_FOUND, shop);
+			return ManagingResult.shopNotFound();
 		}
 	}
 
@@ -175,7 +179,7 @@ public abstract class Shop {
 		Objects.requireNonNull(itemFrame);
 
 		if (!isShop(itemFrame)) {
-			return ManagingResult.SHOP_NOT_FOUND;
+			return ManagingResult.shopNotFound();
 		}
 
 		PersistentDataContainer datacontainer = itemFrame.getPersistentDataContainer();
@@ -186,38 +190,41 @@ public abstract class Shop {
 		datacontainer.remove(SELL);
 		datacontainer.remove(ADMIN);
 
-		return ManagingResult.SHOP_REMOVED;
+		ShopParticle.stop(datacontainer.get(PARTICLE_ID, PersistentDataType.INTEGER));
+		datacontainer.remove(PARTICLE_ID);
+
+		return ManagingResult.shopRemoved();
 	}
 
-	public static PossibleShop createAt(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice, boolean isAdmin) {
+	public static ManagingResult createAt(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice, boolean isAdmin) {
 		Shop shop = null;
 		
 		if (isShop(itemFrame)) {
-			return new PossibleShop(ManagingResult.ALREADY_EXISTS, shop);
+			return ManagingResult.alreadyExists(at(itemFrame).shop());
 		}
 
 		if (itemFrame.getItem().getType() == Material.AIR) {
-			return new PossibleShop(ManagingResult.EMPTY_ITEMFRAME, shop);
+			return ManagingResult.emptyItemFrame();
 		}
 
 		if (!isValidAmount(itemFrame.getItem(), amount)) {
-			return new PossibleShop(ManagingResult.INVALID_AMOUNT, shop);
+			return ManagingResult.invalidAmount();
 		}
 
 		if (buyPrice < 0 || sellPrice < 0) {
-			return new PossibleShop(ManagingResult.NEGATIVE_PRICE, shop);
+			return ManagingResult.negativePrice();
 		}
 
 		if (buyPrice == 0 && sellPrice == 0) {
-			return new PossibleShop(ManagingResult.MUST_SELL_OR_BUY, shop);
+			return ManagingResult.mustSellOrBuy();
 		}
 
 		if (sellPrice > buyPrice) {
-			return new PossibleShop(ManagingResult.BUY_PRICE_TOO_LOW, shop);
+			return ManagingResult.buyPriceTooLow();
 		}
 
-		if (!isAdmin && !(getBlockHolding(itemFrame).getBlockData() instanceof Container container && isAllowedContainer(container))) {
-			return new PossibleShop(ManagingResult.INVALID_CONTAINER, shop);
+		if (!isAdmin && !(getBlockHolding(itemFrame) instanceof Container container && isAllowedContainer(container))) {
+			return ManagingResult.invalidContainer();
 		}
 
 		var data = itemFrame.getPersistentDataContainer();
@@ -228,11 +235,14 @@ public abstract class Shop {
 		data.set(SELL, PersistentDataType.DOUBLE, sellPrice);
 		data.set(ADMIN, PersistentDataType.BOOLEAN, isAdmin);
 
-		return new PossibleShop(ManagingResult.SHOP_CREATED, at(itemFrame).shop());
+		int id = ShopParticle.start(itemFrame, PLUGIN);
+		data.set(PARTICLE_ID, PersistentDataType.INTEGER, id);
+
+		return ManagingResult.shopCreated(shop);
 	}
 
 	private static boolean isValidAmount(ItemStack itemStack, int amount) {
-		return amount < 1 || amount > itemStack.getMaxStackSize();
+		return !(amount < 1 || amount > itemStack.getMaxStackSize());
 	}
 
 	protected static Block getBlockHolding(ItemFrame itemframe) {
@@ -263,5 +273,25 @@ public abstract class Shop {
 		int emptySlotsCapacity = emptySlots * itemstack.getMaxStackSize();
 
 		return emptySlotsCapacity + stacksLeftOverCapacity;
+	}
+
+	@Override
+	public String toString() {
+		return "Shop [product=" + product + "]";
+	}
+
+	protected void startParticles() {
+		System.out.println("PARTICLE STARDED");
+		int id = ShopParticle.start(this.itemFrame, PLUGIN);
+		this.data.set(PARTICLE_ID, PersistentDataType.INTEGER, id);
+	}
+
+	protected void stopParticles() {
+		System.out.println("PARTICLE STOPPED");
+		ShopParticle.stop(this.data.get(PARTICLE_ID, PersistentDataType.INTEGER));
+	}
+
+	public ItemFrame getItemFrame() {
+		return this.itemFrame;
 	}
 }
