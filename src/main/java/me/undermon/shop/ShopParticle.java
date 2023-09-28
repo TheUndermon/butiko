@@ -1,5 +1,7 @@
 package me.undermon.shop;
 
+import java.util.Random;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -13,6 +15,7 @@ import me.undermon.Butiko;
 
 class ShopParticle extends BukkitRunnable {
 	private static final Plugin PLUGIN = Butiko.getInstance();
+	private static final Random RANDOM = new Random();
 	private Location particleLocation;
 	private double spreadZ;
 	private double spreadY;
@@ -45,7 +48,7 @@ class ShopParticle extends BukkitRunnable {
 	}
 
 	public static int start(ItemFrame itemFrame) {
-		return new ShopParticle(itemFrame).runTaskTimer(PLUGIN, 0, 20).getTaskId();
+		return new ShopParticle(itemFrame).runTaskTimer(PLUGIN, RANDOM.nextInt(0, 21), 20).getTaskId();
 	}
 
 	public static void stop(int id) {
