@@ -1,14 +1,19 @@
 package me.undermon;
 
-import java.util.ResourceBundle;
+import java.util.Optional;
 
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
 
 import me.undermon.shop.Shop;
-import me.undermon.shop.results.ManagingResult;
+import me.undermon.shop.Shops;
+import me.undermon.shop.Shops.ShopResponse;
+import me.undermon.text.Messages;
+import me.undermon.text.Messages.Message;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Default;
 import revxrsal.commands.annotation.Flag;
@@ -17,54 +22,59 @@ import revxrsal.commands.annotation.Switch;
 
 @Command("shop")
 public final class ShopCommand {
+	private static final MiniMessage MINI_MESSAGE = MiniMessage.builder().tags(StandardTags.defaults()).build();
+	private Configuration configuration;
+	private Shops shops;
+
+	public ShopCommand(Configuration configuration, Shops shops) {
+		this.configuration = configuration;
+		this.shops = shops;
+	}
 
 	@Subcommand("create")
-	public String create(Player player, @Default("1") @Flag("amount") int amount, @Default("0") @Flag("buy") double buyPrince,
+	public Component create(Player player, @Default("1") @Flag("amount") int amount, @Default("0") @Flag("buy") double buyPrince,
 		@Default("0") @Flag("sell") double sellPrice, @Switch("admin") boolean isAdmin) {
-
 		Entity target = player.getTargetEntity(4);
 		if (target != null && target instanceof ItemFrame itemFrame) {
-			ManagingResult result = Shop.createAt(itemFrame, player, amount, buyPrince, sellPrice, isAdmin);
+			ShopResponse result = shops.create(itemFrame, player, amount, buyPrince, sellPrice, isAdmin);
 
-			return extracted(player, result);
+			return MINI_MESSAGE.deserialize(Messages.get(result, player.locale()));
 		} else {
-			return "Look at the itemframe you want to use as a shop";
+			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
 	@Subcommand("remove")
-	public String remove(Player player) {
+	public Component remove(Player player) {
 		Entity target = player.getTargetEntity(4);
 		if (target != null && target instanceof ItemFrame itemFrame) {
-			ManagingResult result = Shop.removeAt(itemFrame);
+			ShopResponse result = shops.removeAt(itemFrame);
 
-			return extracted(player, result);
+			return MINI_MESSAGE.deserialize(Messages.get(result, player.locale()));
 		} else {
-			return "Look at the itemframe of the shop you want to remove";
+			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
-	}
-
-	private @NotNull String extracted(Player player, ManagingResult result) {
-		return ResourceBundle.getBundle("butiko", player.locale()).getString(result.translationKey());
 	}
 
 	@Subcommand("info")
-	public String info(Player player) {
+	public Component info(Player player) {
 		Entity target = player.getTargetEntity(4);
 		if (target != null && target instanceof ItemFrame itemFrame) {
-			ManagingResult result = Shop.at((ItemFrame) target);
-			
-			if (result.isSuccess()) {
-				Shop shop = result.shop();
+			Optional<Shop> possibleShop = shops.getAt(itemFrame);
 
-				return shop.toString();
+			if (possibleShop.isPresent()) {
+				return Component.text(possibleShop.get().toString());
 			} else {
-
-				return extracted(player, result);
+				return MINI_MESSAGE.deserialize(Messages.get(Message.SHOP_NOT_FOUND, player.locale()));
 			}
-		} else {
 
-			return "Look at the shop itemframe you want information";
+		} else {
+			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
+	}
+
+	@Subcommand("reload")
+	public void reload() {
+		this.configuration.reload();
 	}
 }

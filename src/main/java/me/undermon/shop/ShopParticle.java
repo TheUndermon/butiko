@@ -11,10 +11,7 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import me.undermon.Butiko;
-
 class ShopParticle extends BukkitRunnable {
-	private static final Plugin PLUGIN = Butiko.getInstance();
 	private static final Random RANDOM = new Random();
 	private Location particleLocation;
 	private double spreadZ;
@@ -23,8 +20,8 @@ class ShopParticle extends BukkitRunnable {
 	private World world;
 
 	public ShopParticle(ItemFrame itemframe) {
-		Location loc = itemframe.getLocation();
-		world = loc.getWorld();
+		Location location = itemframe.getLocation();
+		world = location.getWorld();
 		BlockFace facing = itemframe.getFacing();
 
 		final double offsetRatio = 0.15;
@@ -39,7 +36,7 @@ class ShopParticle extends BukkitRunnable {
 		spreadY = facing.getModY() == 0 ? spread : 0.0;
 		spreadZ = facing.getModZ() == 0 ? spread : 0.0;
 		
-		particleLocation = loc.add(loc, offSetX, offSetY, offSetZ);
+		particleLocation = location.add(location, offSetX, offSetY, offSetZ);
 	}
 
 	@Override
@@ -47,8 +44,8 @@ class ShopParticle extends BukkitRunnable {
 		this.world.spawnParticle(Particle.COMPOSTER, particleLocation, 1, spreadX, spreadY, spreadZ);
 	}
 
-	public static int start(ItemFrame itemFrame) {
-		return new ShopParticle(itemFrame).runTaskTimer(PLUGIN, RANDOM.nextInt(0, 21), 20).getTaskId();
+	public static int start(ItemFrame itemFrame, Plugin plugin) {
+		return new ShopParticle(itemFrame).runTaskTimer(plugin, RANDOM.nextInt(0, 21), 20).getTaskId();
 	}
 
 	public static void stop(int id) {

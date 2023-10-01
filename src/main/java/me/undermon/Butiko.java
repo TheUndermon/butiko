@@ -1,40 +1,73 @@
 package me.undermon;
 
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import me.undermon.listeners.ParticlesControler;
-import me.undermon.listeners.PlayerInteractWithItemFrameListener;
+import me.undermon.listeners.PlayerTransacation;
+import me.undermon.listeners.PlayerViewShop;
+import me.undermon.listeners.ShopFrameBreaks;
+import me.undermon.listeners.ShopFrameLoadsOrUnloads;
+import me.undermon.shop.Shops;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.milkbowl.vault.economy.Economy;
 import revxrsal.commands.bukkit.BukkitCommandHandler;
 import revxrsal.commands.process.ResponseHandler;
 
 public final class Butiko extends JavaPlugin {
-	private static Butiko instance;
-
-	@Override
-	public void onLoad() {
-		this.saveResource("butiko_en.properties", false);
-		this.saveDefaultConfig();
-	}
-
+	private Configuration configuration;
+	private Economy economy;
+	
 	@Override
 	public void onEnable() {
-		instance = this;
+		this.configuration = new Configuration(this);
+		this.economy = this.getEconomy();
+		Shops shops = new Shops(this);
 
-		this.getServer().getPluginManager().registerEvents(new PlayerInteractWithItemFrameListener(), this);
-		this.getServer().getPluginManager().registerEvents(new ParticlesControler(), this);
+		registerListeners(shops);
 		
 		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
 
 		commandHandler.registerResponseHandler(String.class, ResponseHandler::reply);
+		commandHandler.registerResponseHandler(Component.class, (component, actor, command) -> {
+			actor.reply(LegacyComponentSerializer.legacyAmpersand().serialize(component));
+		});
 
-		commandHandler.register(new ShopCommand());
+		commandHandler.register(new ShopCommand(this.configuration, shops));
+	}
+
+	private void registerListeners(Shops shops) {
+		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.configuration, this.economy, shops), this);
+		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(shops), this);
+		this.getServer().getPluginManager().registerEvents(new ShopFrameBreaks(shops), this);
+		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.configuration, this.economy, shops), this);
 	}
 
 	@Override
 	public void onDisable() {
+
 	}
 
-	public static Butiko getInstance() {
-		return instance;
+	public Economy getEconomy() {
+		PluginManager pluginManager = this.getServer().getPluginManager();
+
+		if (pluginManager.getPlugin("Vault") == null) {
+			this.getLogger().severe("Dependency Vault not found. Disabling plugin.");
+			pluginManager.disablePlugin(this);
+
+			return null;
+		} else {
+			var serviceProvider = this.getServer().getServicesManager().getRegistration(Economy.class);
+
+			if (serviceProvider == null) {
+				this.getLogger().severe("No service provider found for Vault economy. Disabling plugin.");
+				pluginManager.disablePlugin(this);
+				
+				return null;
+			} else {
+
+				return serviceProvider.getProvider();
+			}
+		}
 	}
 }
