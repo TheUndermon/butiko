@@ -33,8 +33,9 @@ public class NormalShopCreator extends ShopCreator {
 	public boolean isValidPrice(double buy, double sell) {
 		boolean hasAtLeastOnePrice = Math.max(0, buy) + Math.max(0, sell) > 0;
 		boolean hasNoNegativePrice = !(buy < 0 && sell < 0);
+		boolean noInfiniteMoney = buy == 0 || buy > sell;
 
-		return hasNoNegativePrice && hasAtLeastOnePrice && buy > sell;
+		return hasNoNegativePrice && hasAtLeastOnePrice && noInfiniteMoney;
 	}
 
 	@Override
