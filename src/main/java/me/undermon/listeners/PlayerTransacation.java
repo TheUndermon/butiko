@@ -94,7 +94,7 @@ public class PlayerTransacation implements Listener {
 			ButikoTagResolvers.owner(shop.owner()),
 			ButikoTagResolvers.product(shop.product()),
 			ButikoTagResolvers.amount(shop.amount()),
-			ButikoTagResolvers.stock(shop.stock()),
+			ButikoTagResolvers.stock(shop.stock(), shop.amount()),
 			ButikoTagResolvers.buyPrice(this.economy.format(shop.buyPrice())),
 			ButikoTagResolvers.sellPrice(this.economy.format(shop.sellPrice()))
 		);

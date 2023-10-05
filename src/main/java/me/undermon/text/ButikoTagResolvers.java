@@ -41,9 +41,9 @@ public class ButikoTagResolvers {
 		return Placeholder.component("amount", Component.text(amount));
 	}
 
-	public static TagResolver stock(int stock) {
+	public static TagResolver stock(int stock, int amount) {
 		return Placeholder.component("stock", 
-				Component.text((stock < Integer.MAX_VALUE) ? String.valueOf(stock) : "∞"));
+				Component.text((stock < Integer.MAX_VALUE) ? String.valueOf(stock / amount) : "∞"));
 	}
 
 	public static TagResolver buyPrice(String price) {
