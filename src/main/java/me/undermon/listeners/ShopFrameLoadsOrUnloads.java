@@ -23,12 +23,12 @@ public final class ShopFrameLoadsOrUnloads implements  Listener{
 
 	@EventHandler(ignoreCancelled = true)
 	public void start(EntitiesLoadEvent event) {
-		applyToShops(event.getEntities(), Shop::startParticles);
+		applyToShops(event.getEntities(), shops::initialize);
 	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void stop(EntitiesUnloadEvent event) {
-		applyToShops(event.getEntities(), Shop::stopParticles);
+		applyToShops(event.getEntities(), shops::deinitialize);
 	}
 
 	private void applyToShops(List<Entity> entities, Consumer<Shop> action) {

@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
@@ -14,7 +15,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
-class ShopDataAccessor {
+public class ShopDataAccessor {
 	private final NamespacedKey particleIdKey;
 	private final NamespacedKey ownerKey;
 	private final NamespacedKey amountKey;
@@ -31,12 +32,16 @@ class ShopDataAccessor {
 		particleIdKey = new NamespacedKey(plugin, "particleid");
 	}
 
-	public double buyPrice(ItemFrame itemFrame) {
-		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(buyPriceKey, PersistentDataType.DOUBLE);
+	public Optional<Double> buyPrice(ItemFrame itemFrame) {
+		Double value = Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(buyPriceKey, PersistentDataType.DOUBLE);
+
+		return Optional.ofNullable(value);
 	}
 
-	public double sellPrice(ItemFrame itemFrame) {
-		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(sellPriceKey, PersistentDataType.DOUBLE);
+	public Optional<Double> sellPrice(ItemFrame itemFrame) {
+		Double value = Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(sellPriceKey, PersistentDataType.DOUBLE);
+		
+		return Optional.ofNullable(value);
 	}
 
 	public void setBuyPrice(double price, ItemFrame itemFrame) {
@@ -51,8 +56,11 @@ class ShopDataAccessor {
 		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(ownerKey, PersistentDataType.BYTE_ARRAY, serializeOfflinePlayer(player));
 	}
 
-	public OfflinePlayer owner(ItemFrame itemFrame) {
-			return deserializeOfflinePlayer(Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(ownerKey, PersistentDataType.BYTE_ARRAY));
+	public Optional<OfflinePlayer> owner(ItemFrame itemFrame) {
+		OfflinePlayer value = deserializeOfflinePlayer(Objects.requireNonNull(itemFrame).getPersistentDataContainer().
+			getOrDefault(ownerKey, PersistentDataType.BYTE_ARRAY, new byte[] {}));
+		
+		return Optional.ofNullable(value);
 	}
 
 	public byte[] serializeOfflinePlayer(OfflinePlayer player) {
@@ -63,7 +71,6 @@ class ShopDataAccessor {
 
 			return outputStream.toByteArray();
 		} catch (IOException e) {
-			e.printStackTrace();
 			return new byte[] {};
 		}
 	}
@@ -75,38 +82,52 @@ class ShopDataAccessor {
 			return (OfflinePlayer) objectInput.readObject();
 
 		} catch (IOException | ClassNotFoundException e) {
-			e.printStackTrace();
 			return null;
 		}
 	}
 
-	public int amount(ItemFrame itemFrame) {
-		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(amountKey, PersistentDataType.INTEGER);
+	public Optional<Integer> amount(ItemFrame itemFrame) {
+		Integer value = Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(amountKey, PersistentDataType.INTEGER);
+		
+		return Optional.ofNullable(value);
 	}
 
 	public void setAmount(int amount, ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(amountKey, PersistentDataType.INTEGER, amount);
 	}
 
-	public boolean isAdmin(ItemFrame itemFrame) {
-		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(isAdminKey, PersistentDataType.BOOLEAN);
+	public Optional<Boolean> isAdmin(ItemFrame itemFrame) {
+		Boolean value = Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(isAdminKey, PersistentDataType.BOOLEAN);
+		
+		return Optional.ofNullable(value);
 	}
 
 	public void setAdmin(boolean isAdmin, ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(isAdminKey, PersistentDataType.BOOLEAN, isAdmin);
 	}
 
-	public int particleId(ItemFrame itemFrame) {
-		return Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(particleIdKey, PersistentDataType.INTEGER);
+	public Optional<Integer> particleId(ItemFrame itemFrame) {
+		Integer value = Objects.requireNonNull(itemFrame).getPersistentDataContainer().get(particleIdKey, PersistentDataType.INTEGER);
+		
+		return Optional.ofNullable(value);
 	}
 
 	public void setParticleId(int id, ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame).getPersistentDataContainer().set(particleIdKey, PersistentDataType.INTEGER, id);
 	}
 
-	public boolean isShop(ItemFrame itemframe) {
-		return Objects.requireNonNull(itemframe, "itemframe is null").
-			getPersistentDataContainer().has(ownerKey, PersistentDataType.BYTE_ARRAY);
+	public boolean hasShopData(ItemFrame itemframe) {
+		Objects.requireNonNull(itemframe);
+
+		return this.owner(itemframe).isPresent() && this.amount(itemframe).isPresent() &&
+			this.buyPrice(itemframe).isPresent() && this.sellPrice(itemframe).isPresent() && this.isAdmin(itemframe).isPresent();
+	}
+
+	public boolean hasAnyShopData(ItemFrame itemframe) {
+		Objects.requireNonNull(itemframe);
+
+		return this.owner(itemframe).isPresent() || this.amount(itemframe).isPresent() ||
+			this.buyPrice(itemframe).isPresent() || this.sellPrice(itemframe).isPresent() || this.isAdmin(itemframe).isPresent();
 	}
 
 	public void write(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice, boolean isAdmin) {

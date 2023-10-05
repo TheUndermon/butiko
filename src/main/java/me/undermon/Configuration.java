@@ -18,4 +18,8 @@ public class Configuration {
 	public String getNormalShopDisplayMessage() {
 		return this.plugin.getConfig().getString("normal-shop-message");
 	}
+
+	public boolean isButtonsReversed() {
+		return this.plugin.getConfig().getBoolean("reverse-buttons");
+	}
 }

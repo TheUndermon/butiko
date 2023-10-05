@@ -4,12 +4,10 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemFrame;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-abstract class ShopCreator {
+public abstract class ShopCreator {
 	private final ShopDataAccessor data;
-	private OwnerDataAccessor ownerDataAccessor;
 
 	public enum ShopCreationResponse {
 		SUCCESS,
@@ -17,30 +15,24 @@ abstract class ShopCreator {
 		EMPTY_ITEMFRAME,
 		INVALID_AMOUNT,
 		INVALID_PRICE,
-		INVALID_BLOCK,
-		NO_PERMISSION,
-		NO_SHOPS_AVAILABLE;
+		INVALID_BLOCK;
 
 		public boolean isSuccess() {
 			return this.equals(SUCCESS);
 		}
 	}
 
-	ShopCreator(ShopDataAccessor shopDataAccessor, OwnerDataAccessor ownerDataAccessor) {
+	protected ShopCreator(ShopDataAccessor shopDataAccessor) {
 		this.data = shopDataAccessor;
-		this.ownerDataAccessor = ownerDataAccessor;
 	}
 
-	abstract boolean isOwnerAllowed(Player owner);
-	abstract boolean hasShopsAvailable(Player owner, OwnerDataAccessor ownerDataAccessor);
-	abstract boolean isValidBlock(Block block);
-	abstract boolean isValidAmount(ItemStack product, int amount);
-	abstract boolean isValidPrice(double buy, double sell);
-	abstract boolean isAdmin();
-	abstract boolean incrementShopCount();
+	protected abstract boolean isValidBlock(Block block);
+	protected abstract boolean isValidAmount(ItemStack product, int amount);
+	protected abstract boolean isValidPrice(double buy, double sell);
+	protected abstract boolean isAdmin();
 
 	public ShopCreationResponse create(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice) {
-		if (this.data.isShop(itemFrame)) {
+		if (this.data.hasShopData(itemFrame)) {
 			return ShopCreationResponse.ALREADY_A_SHOP;
 		}
 
@@ -56,28 +48,12 @@ abstract class ShopCreator {
 			return ShopCreationResponse.INVALID_PRICE;
 		}
 
-		if (!isValidBlock(getBlockHolding(itemFrame))) {
+		if (!isValidBlock(Utils.getBlockHolding(itemFrame))) {
 			return ShopCreationResponse.INVALID_BLOCK;
-		}
-
-		if (!isOwnerAllowed(owner.getPlayer())) {
-			return ShopCreationResponse.NO_PERMISSION;
-		}
-
-		if (!hasShopsAvailable(owner.getPlayer(), this.ownerDataAccessor)) {
-			return ShopCreationResponse.NO_SHOPS_AVAILABLE;
 		}
 
 		this.data.write(itemFrame, owner, amount, buyPrice, sellPrice, isAdmin());
 
-		if (incrementShopCount()) {
-			this.ownerDataAccessor.incrementShopCount(owner.getPlayer());
-		}
-
 		return ShopCreationResponse.SUCCESS;
-	}
-
-	protected static Block getBlockHolding(ItemFrame itemframe) {
-		return itemframe.getWorld().getBlockAt(itemframe.getLocation()).getRelative(itemframe.getAttachedFace());
 	}
 }

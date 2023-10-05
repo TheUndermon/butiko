@@ -1,7 +1,5 @@
 package me.undermon.listeners;
 
-import java.util.function.BiFunction;
-
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,10 +11,13 @@ import me.undermon.Configuration;
 import me.undermon.shop.Shop;
 import me.undermon.shop.Shop.TransactionResponse;
 import me.undermon.shop.Shops;
+import me.undermon.shop.exceptions.ShopInvalidStateException;
 import me.undermon.text.ButikoTagResolvers;
 import me.undermon.text.Messages;
+import me.undermon.text.Messages.Message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import net.milkbowl.vault.economy.Economy;
 
 public class PlayerTransacation implements Listener {
@@ -33,38 +34,62 @@ public class PlayerTransacation implements Listener {
 
 	@EventHandler(ignoreCancelled = true)
 	public void onTransaction(PlayerItemFrameChangeEvent event) {
-		if (event.getPlayer().isSneaking()) {
+		Player client = event.getPlayer();
+
+		if (client.isSneaking()) {
 			shops.getAt(event.getItemFrame()).ifPresent(shop -> {
 				event.setCancelled(true);
 
-				if (event.getAction() == ItemFrameChangeAction.REMOVE) {
-					this.onSell(shop, event.getPlayer());
-				} else {
-					this.onBuy(shop, event.getPlayer());
+				try {
+					if (event.getAction() == ItemFrameChangeAction.REMOVE) {
+						this.onLeftClick(shop, client, this.configuration.isButtonsReversed());
+					} else {
+						this.onRightClick(shop, client, this.configuration.isButtonsReversed());
+					}
+				} catch (ShopInvalidStateException e) {
+					client.sendMessage(MINI_MESSAGE.deserialize(Messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
 				}
 			});
 		}
 	}
 
-	private void onSell(Shop shop, OfflinePlayer client) {
-		shopOperation(shop, client, (t, u) -> t.sell(u, economy));
+	private void onLeftClick(Shop shop, Player client, boolean isReversed) throws ShopInvalidStateException {
+		if (!isReversed) {
+			this.sell(shop, client);
+		} else {
+			this.buy(shop, client);
+		}
 	}
 
-	private void onBuy(Shop shop, OfflinePlayer client) {
-		shopOperation(shop, client, (t, u) -> t.buy(u, economy));
+	private void onRightClick(Shop shop, Player client, boolean isReversed) throws ShopInvalidStateException {
+		if (!isReversed) {
+			this.buy(shop, client);
+		} else {
+			this.sell(shop, client);
+		}
 	}
 
-	private void shopOperation(Shop shop, OfflinePlayer client, BiFunction<Shop, Player, TransactionResponse> operation) {
+	private void sell(Shop shop, OfflinePlayer client) throws ShopInvalidStateException {
 		Player player = client.getPlayer();
 
-		TransactionResponse response = operation.apply(shop, player);
+		TransactionResponse response = shop.sell(player, economy);
 
 		Component message = parse(shop, Messages.get(response, player.locale()));
 
 		player.sendMessage(message);
 	}
 
-	private Component parse(Shop shop, String input) {
+	private void buy(Shop shop, OfflinePlayer client) throws ShopInvalidStateException {
+		Player player = client.getPlayer();
+
+		TransactionResponse response = shop.buy(player, economy);
+
+		Component message = parse(shop, Messages.get(response, player.locale()));
+
+		player.sendMessage(message);
+	}
+
+	private Component parse(Shop shop, String input) throws ShopInvalidStateException {
 		return MINI_MESSAGE.deserialize(input,
 			ButikoTagResolvers.owner(shop.owner()),
 			ButikoTagResolvers.product(shop.product()),

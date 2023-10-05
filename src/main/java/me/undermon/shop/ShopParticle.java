@@ -11,7 +11,7 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-class ShopParticle extends BukkitRunnable {
+public class ShopParticle extends BukkitRunnable {
 	private static final Random RANDOM = new Random();
 	private Location particleLocation;
 	private double spreadZ;

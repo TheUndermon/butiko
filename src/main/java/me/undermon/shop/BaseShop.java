@@ -1,144 +1,140 @@
 package me.undermon.shop;
 
 import java.util.Objects;
+import java.util.Optional;
 
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.ItemFrame;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-import net.milkbowl.vault.economy.Economy;
+import me.undermon.shop.exceptions.ShopInvalidContainerException;
+import me.undermon.shop.exceptions.ShopInvalidItemframeException;
+import me.undermon.shop.exceptions.ShopInvalidPersistenceException;
+import me.undermon.shop.exceptions.ShopInvalidStateException;
 
-abstract class BaseShop implements Shop {
-	private final ItemFrame itemFrame;
-	private final ShopDataAccessor accessor;
+public abstract class BaseShop implements Shop {
 	private final Plugin plugin;
+	protected final ItemFrame itemFrame;
+	protected final ShopDataAccessor shopDataAccessor;
 
-	BaseShop(ItemFrame itemFrame, ShopDataAccessor shopDataAccessor, Plugin plugin) {
+	protected BaseShop(ItemFrame itemFrame, ShopDataAccessor shopDataAccessor, Plugin plugin) {
 		this.itemFrame = Objects.requireNonNull(itemFrame);
-		this.accessor = shopDataAccessor;
-		this.plugin = plugin;
+		this.shopDataAccessor = Objects.requireNonNull(shopDataAccessor);
+		this.plugin = Objects.requireNonNull(plugin);
 	}
 
-	private void validShopOrThrow() {
-		if (!this.accessor.isShop(itemFrame)) {
-			throw new IllegalStateException();
+	protected abstract boolean isShopContainerValid();
+
+	protected void isValidShopOrThrow() throws ShopInvalidStateException {
+		if (!this.itemFrame.isValid()) {
+			throw new ShopInvalidItemframeException();
+		}
+
+		if (this.itemFrame.getItem().getType() == Material.AIR) {
+			throw new ShopInvalidItemframeException();
+		}
+
+		if (!this.isShopContainerValid()) {
+			throw new ShopInvalidContainerException();
+		}
+
+		if (!this.shopDataAccessor.hasShopData(itemFrame)) {
+			throw new ShopInvalidPersistenceException();
 		}
 	}
 
 	@Override
-	public ItemFrame getItemFrame() {
+	public ItemFrame getItemFrame() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
+
 		return this.itemFrame;
 	}
 
 	@Override
-	public TransactionResponse buy(Player client, Economy economy) {
-		this.validShopOrThrow();
+	public double buyPrice() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return TransactionResponse.NO_STOCK;
+		return this.shopDataAccessor.buyPrice(itemFrame).get();
 	}
 
 	@Override
-	public TransactionResponse sell(Player client, Economy economy) {
-		this.validShopOrThrow();
+	public double sellPrice() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return TransactionResponse.NO_STOCK;
+		return this.shopDataAccessor.sellPrice(itemFrame).get();
 	}
 
 	@Override
-	public double buyPrice() {
-		this.validShopOrThrow();
+	public void setBuyPrice(double price) throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return this.accessor.buyPrice(itemFrame);
+		this.shopDataAccessor.setBuyPrice(price, itemFrame);
 	}
 
 	@Override
-	public double sellPrice() {
-		this.validShopOrThrow();
+	public void setSellPrice(double price) throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return this.accessor.sellPrice(itemFrame);
+		this.shopDataAccessor.setSellPrice(price, itemFrame);
 	}
 
 	@Override
-	public void setBuyPrice(double price) {
-		this.validShopOrThrow();
+	public int amount() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		this.accessor.setBuyPrice(price, itemFrame);
+		return this.shopDataAccessor.amount(itemFrame).get();
 	}
 
 	@Override
-	public void setSellPrice(double price) {
-		this.validShopOrThrow();
+	public void setAmount(int amount) throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		this.accessor.setSellPrice(price, itemFrame);
+		this.shopDataAccessor.setAmount(amount, itemFrame);
 	}
 
 	@Override
-	public int amount() {
-		this.validShopOrThrow();
+	public boolean isAdmin() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return this.accessor.amount(itemFrame);
+		return this.shopDataAccessor.isAdmin(itemFrame).get();
 	}
 
 	@Override
-	public void setAmount(int amount) {
-		this.validShopOrThrow();
+	public OfflinePlayer owner() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		this.accessor.setAmount(amount, itemFrame);
+		return this.shopDataAccessor.owner(itemFrame).get();
 	}
 
 	@Override
-	public int stock() {
-		this.validShopOrThrow();
+	public ItemStack product() throws ShopInvalidStateException {
+		this.isValidShopOrThrow();
 
-		return Integer.MAX_VALUE;
+		return this.itemFrame.getItem().asQuantity(this.amount());
 	}
 
-	@Override
-	public boolean isAdmin() {
-		this.validShopOrThrow();
+	public void startParticles() throws ShopInvalidItemframeException {
+		if (!this.itemFrame.isValid()) {
+			throw new ShopInvalidItemframeException();
+		}
 
-		return this.accessor.isAdmin(this.itemFrame);
-	}
-
-	@Override
-	public OfflinePlayer owner() {
-		this.validShopOrThrow();
-
-		return this.accessor.owner(itemFrame);
-	}
-
-	@Override
-	public ItemStack product() {
-		this.validShopOrThrow();
-
-		return this.itemFrame.getItem().asQuantity(this.accessor.amount(itemFrame));
-	}
-
-	@Override
-	public void startParticles() {
-		this.validShopOrThrow();
-
+		if (this.itemFrame.getItem().getType() == Material.AIR) {
+			throw new ShopInvalidItemframeException();
+		}
+	
 		int id = ShopParticle.start(itemFrame, this.plugin);
-		this.accessor.setParticleId(id, itemFrame);
+		this.shopDataAccessor.setParticleId(id, itemFrame);
 	}
 
-	@Override
-	public void stopParticles() {
-		this.validShopOrThrow();
+	public void stopParticles() throws ShopInvalidPersistenceException {
+		Optional<Integer> possibleParticleId = this.shopDataAccessor.particleId(itemFrame);
 
-		ShopParticle.stop(this.accessor.particleId(itemFrame));
-	}
-
-	@Override
-	public String toString() {
-		return "shop[admin=%s, owner=%s, product=%s, amount=%s, buy=%s, sell=%s]".formatted(
-			this.accessor.isAdmin(itemFrame),
-			this.accessor.owner(itemFrame),
-			this.product(),
-			this.accessor.amount(itemFrame),
-			this.accessor.buyPrice(itemFrame),
-			this.accessor.sellPrice(itemFrame));
+		if (!possibleParticleId.isPresent()) {
+			throw new ShopInvalidPersistenceException();
+		}
+		
+		ShopParticle.stop(possibleParticleId.get());
 	}
 }

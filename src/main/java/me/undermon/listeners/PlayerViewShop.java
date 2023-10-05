@@ -1,19 +1,21 @@
 package me.undermon.listeners;
 
-import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.jetbrains.annotations.NotNull;
 
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
-import io.papermc.paper.event.player.PlayerItemFrameChangeEvent.ItemFrameChangeAction;
 import me.undermon.Configuration;
 import me.undermon.shop.Shop;
 import me.undermon.shop.Shops;
-import me.undermon.shop.Shops.ShopResponse;
+import me.undermon.shop.exceptions.ShopInvalidStateException;
 import me.undermon.text.ButikoTagResolvers;
+import me.undermon.text.Messages;
+import me.undermon.text.Messages.Message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import net.milkbowl.vault.economy.Economy;
 
 public final class PlayerViewShop implements Listener {
@@ -34,24 +36,28 @@ public final class PlayerViewShop implements Listener {
 			shops.getAt(event.getItemFrame()).ifPresent(shop -> {
 				event.setCancelled(true);
 
+				Player client = event.getPlayer();
+				try {
+					Component message = getDisplay(shop, this.configuration.getNormalShopDisplayMessage());
+					client.sendMessage(message);
+				} catch (ShopInvalidStateException e) {
+					client.sendMessage(MINI_MESSAGE.deserialize(Messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
+				}
 
-				Component message = getDisplay(shop, this.configuration.getNormalShopDisplayMessage());
-
-				event.getPlayer().sendMessage(message);
 			});
 		}
 	}
 
-	private Component getDisplay(Shop shop, String input) {
-		return MINI_MESSAGE.deserialize(input,
-			ButikoTagResolvers.owner(shop.owner()),
-			ButikoTagResolvers.product(shop.product()),
-			ButikoTagResolvers.amount(shop.amount()),
-			ButikoTagResolvers.stock(shop.stock()),
-			ButikoTagResolvers.buyPrice(this.economy.format(shop.buyPrice())),
-			ButikoTagResolvers.sellPrice(this.economy.format(shop.sellPrice())),
-			ButikoTagResolvers.lore(shop.product()),
-			ButikoTagResolvers.enchantments(shop.product())
-		);
+	private Component getDisplay(Shop shop, String input) throws ShopInvalidStateException {
+			return MINI_MESSAGE.deserialize(input,
+				ButikoTagResolvers.owner(shop.owner()),
+				ButikoTagResolvers.product(shop.product()),
+				ButikoTagResolvers.amount(shop.amount()),
+				ButikoTagResolvers.stock(shop.stock()),
+				ButikoTagResolvers.buyPrice(this.economy.format(shop.buyPrice())),
+				ButikoTagResolvers.sellPrice(this.economy.format(shop.sellPrice())),
+				ButikoTagResolvers.lore(shop.product()),
+				ButikoTagResolvers.enchantments(shop.product())
+			);
 	}
 }

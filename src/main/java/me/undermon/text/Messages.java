@@ -11,7 +11,6 @@ public class Messages {
 
 	public enum Message {
 		SHOP_CREATED,
-		SHOP_FOUND,
 		SHOP_REMOVED,
 		SHOP_NOT_FOUND,
 		ALREADY_EXISTS,
@@ -28,9 +27,12 @@ public class Messages {
 		SHOP_NO_SPACE,
 		CLIENT_NO_FUNDS,
 		CLIENT_NO_SPACE,
+		CLIENT_NO_ITEM,
 		MUST_LOOK_AT_ITEMFRAME,
 		NO_PERMISSION,
-		NO_SHOPS_AVAILABLE
+		NO_SHOPS_AVAILABLE,
+		UNKNOWN_FAILURE,
+		INVALID_SHOP
 	}
 
 	private Messages() {}
@@ -50,6 +52,8 @@ public class Messages {
 			case NO_STOCK -> Message.NO_STOCK;
 			case SHOP_NO_FUNDS -> Message.SHOP_NO_FUNDS;
 			case SHOP_NO_SPACE -> Message.SHOP_NO_SPACE;
+			case CLIENT_NO_ITEM -> Message.CLIENT_NO_ITEM;
+			case UNKNOWN_FAILURE -> Message.UNKNOWN_FAILURE;
 		};
 		
 		return Messages.get(entry, locale);
@@ -65,8 +69,6 @@ public class Messages {
 			case INVALID_PRICE -> Message.INVALID_PRICE;
 			case NOT_A_SHOP -> Message.SHOP_NOT_FOUND;
 			case SHOP_REMOVED -> Message.SHOP_REMOVED;
-			case NO_PERMISSION -> Message.NO_PERMISSION;
-			case NO_SHOPS_AVAILABLE -> Message.NO_SHOPS_AVAILABLE;
 		};
 		
 		return Messages.get(entry, locale);

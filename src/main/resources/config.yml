@@ -1,1 +1,2 @@
-normal-shop-message: "     <aqua>━ <owner> ━</aqua><newline><gold><i><amount>x</i> <product></gold><newline><yellow><lore></yellow><newline><red>Buy <i><buy></i></red> · <green>Sell <i><sell></i></green> · <grey><i><stock></i> packs in stock.<grey>"
+normal-shop-message: "<gold><i><amount>x</i> <product> <enchantments:'(':', ':')'></gold><newline><yellow><lore:' · ':'\n · ':'\n'></yellow><green>Sell <i><sell></i></green> · <red>Buy <i><buy></i></red> · <i><stock></i> packs in stock.<aqua><newline>Owned by <owner></aqua>"
+reverse-buttons: false

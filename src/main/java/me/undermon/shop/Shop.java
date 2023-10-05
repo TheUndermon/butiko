@@ -5,6 +5,7 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import me.undermon.shop.exceptions.ShopInvalidStateException;
 import net.milkbowl.vault.economy.Economy;
 
 public interface Shop {
@@ -18,42 +19,38 @@ public interface Shop {
 		SHOP_NO_FUNDS,
 		SHOP_NO_SPACE,
 		CLIENT_NO_FUNDS,
-		CLIENT_NO_SPACE;
+		CLIENT_NO_SPACE,
+		CLIENT_NO_ITEM,
+		UNKNOWN_FAILURE;
 
 		public boolean isSuccess() {
 			return this.equals(SOLD_SUCCESFULLY) || this.equals(BOUGHT_SUCCESFULLY);
 		}
 	}
 
-	public ItemFrame getItemFrame();
+	public ItemFrame getItemFrame() throws ShopInvalidStateException;
 
-	public TransactionResponse buy(Player client, Economy economy);
+	public TransactionResponse buy(Player client, Economy economy) throws ShopInvalidStateException;
 
-	public TransactionResponse sell(Player client, Economy economy);
+	public TransactionResponse sell(Player client, Economy economy) throws ShopInvalidStateException;
 
-	public double buyPrice();
+	public double buyPrice() throws ShopInvalidStateException;
 
-	public double sellPrice();
+	public double sellPrice() throws ShopInvalidStateException;
 
-	public void setBuyPrice(double price);
+	public void setBuyPrice(double price) throws ShopInvalidStateException;
 
-	public void setSellPrice(double price);
+	public void setSellPrice(double price) throws ShopInvalidStateException;
 
-	public int amount();
+	public int amount() throws ShopInvalidStateException;
 
-	public void setAmount(int amount);
+	public void setAmount(int amount) throws ShopInvalidStateException;
 
-	public int stock();
+	public int stock() throws ShopInvalidStateException;
 
-	public boolean isAdmin();
+	public boolean isAdmin() throws ShopInvalidStateException;
 
-	public OfflinePlayer owner();
+	public OfflinePlayer owner() throws ShopInvalidStateException;
 
-	public ItemStack product();
-
-	public void startParticles();
-
-	public void stopParticles();
-
-	public void remove();
+	public ItemStack product() throws ShopInvalidStateException;
 }

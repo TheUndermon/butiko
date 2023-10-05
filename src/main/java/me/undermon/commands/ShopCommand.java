@@ -1,4 +1,4 @@
-package me.undermon;
+package me.undermon.commands;
 
 import java.util.Optional;
 
@@ -6,6 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
+import me.undermon.Configuration;
 import me.undermon.shop.Shop;
 import me.undermon.shop.Shops;
 import me.undermon.shop.Shops.ShopResponse;

@@ -3,9 +3,10 @@ package me.undermon;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import me.undermon.commands.ShopCommand;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
-import me.undermon.listeners.ShopFrameBreaks;
+import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
 import me.undermon.shop.Shops;
 import net.kyori.adventure.text.Component;
@@ -39,7 +40,7 @@ public final class Butiko extends JavaPlugin {
 	private void registerListeners(Shops shops) {
 		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.configuration, this.economy, shops), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(shops), this);
-		this.getServer().getPluginManager().registerEvents(new ShopFrameBreaks(shops), this);
+		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(shops), this);
 		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.configuration, this.economy, shops), this);
 	}
 
