@@ -1,5 +1,6 @@
 package me.undermon.shop.admin;
 
+import org.bukkit.block.Block;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -8,24 +9,19 @@ import me.undermon.shop.BaseShop;
 import me.undermon.shop.ShopDataAccessor;
 import me.undermon.shop.Utils;
 import me.undermon.shop.exceptions.ShopInvalidStateException;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.Sound;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
 public final class AdminShop extends BaseShop {
 
-	private static final Sound SELL_SOUND = Sound.sound(Key.key("entity.item_frame.add_item"), Sound.Source.NEUTRAL, 1F, 1F);
-	private static final Sound BUY_SOUND = Sound.sound(Key.key("entity.item_frame.remove_item"), Sound.Source.NEUTRAL, 1F, 1F);
-
 	public AdminShop(ItemFrame itemFrame, ShopDataAccessor shopDataAccessor, Plugin plugin) {
 		super(itemFrame, shopDataAccessor, plugin);
 	}
 
 	@Override
-	protected boolean isShopContainerValid() {
-		return Utils.getBlockHolding(this.itemFrame).isSolid();
+	protected boolean isShopContainerValid(Block block) {
+		return block.isSolid();
 	}
 
 	@Override
