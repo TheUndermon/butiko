@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -13,8 +14,13 @@ import me.undermon.shop.exceptions.ShopInvalidContainerException;
 import me.undermon.shop.exceptions.ShopInvalidItemframeException;
 import me.undermon.shop.exceptions.ShopInvalidPersistenceException;
 import me.undermon.shop.exceptions.ShopInvalidStateException;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 
 public abstract class BaseShop implements Shop {
+	protected static final Sound SELL_SOUND = Sound.sound(Key.key("entity.item_frame.add_item"), Sound.Source.NEUTRAL, 1F, 1F);
+	protected static final Sound BUY_SOUND = Sound.sound(Key.key("entity.item_frame.remove_item"), Sound.Source.NEUTRAL, 1F, 1F);
+
 	private final Plugin plugin;
 	protected final ItemFrame itemFrame;
 	protected final ShopDataAccessor shopDataAccessor;
@@ -25,7 +31,7 @@ public abstract class BaseShop implements Shop {
 		this.plugin = Objects.requireNonNull(plugin);
 	}
 
-	protected abstract boolean isShopContainerValid();
+	protected abstract boolean isShopContainerValid(Block block);
 
 	protected void isValidShopOrThrow() throws ShopInvalidStateException {
 		if (!this.itemFrame.isValid()) {
@@ -36,20 +42,13 @@ public abstract class BaseShop implements Shop {
 			throw new ShopInvalidItemframeException();
 		}
 
-		if (!this.isShopContainerValid()) {
+		if (!this.isShopContainerValid(Utils.getBlockHolding(itemFrame))) {
 			throw new ShopInvalidContainerException();
 		}
 
 		if (!this.shopDataAccessor.hasShopData(itemFrame)) {
 			throw new ShopInvalidPersistenceException();
 		}
-	}
-
-	@Override
-	public ItemFrame getItemFrame() throws ShopInvalidStateException {
-		this.isValidShopOrThrow();
-
-		return this.itemFrame;
 	}
 
 	@Override
@@ -67,31 +66,10 @@ public abstract class BaseShop implements Shop {
 	}
 
 	@Override
-	public void setBuyPrice(double price) throws ShopInvalidStateException {
-		this.isValidShopOrThrow();
-
-		this.shopDataAccessor.setBuyPrice(price, itemFrame);
-	}
-
-	@Override
-	public void setSellPrice(double price) throws ShopInvalidStateException {
-		this.isValidShopOrThrow();
-
-		this.shopDataAccessor.setSellPrice(price, itemFrame);
-	}
-
-	@Override
 	public int amount() throws ShopInvalidStateException {
 		this.isValidShopOrThrow();
 
 		return this.shopDataAccessor.amount(itemFrame).get();
-	}
-
-	@Override
-	public void setAmount(int amount) throws ShopInvalidStateException {
-		this.isValidShopOrThrow();
-
-		this.shopDataAccessor.setAmount(amount, itemFrame);
 	}
 
 	@Override
