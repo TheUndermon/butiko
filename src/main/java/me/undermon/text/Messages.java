@@ -3,6 +3,9 @@ package me.undermon.text;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -46,11 +49,24 @@ public class Messages {
 	public Messages(Plugin plugin) {
 		this.plugin = plugin;
 
-		this.plugin.saveResource(getMessagePath(""), false);
-		this.plugin.saveResource(getMessagePath("en"), false);
-		this.plugin.saveResource(getMessagePath("pt_BR"), false);
-
+		this.saveLocaleFiles(new String[] {"", "en", "pt_BR"});
+		
 		this.classloader = getClassloader();
+	}
+
+	private void saveLocaleFiles(String[] locales) {
+		for (String locale : locales) {
+			this.saveToDataFolderIfNotPresent(locale);
+		}
+	}
+
+	private void saveToDataFolderIfNotPresent(String locale) {
+		String localeFile = getLocaleFileName(locale);
+		Path filePath = Paths.get(this.plugin.getDataFolder().getAbsolutePath(), localeFile);
+		
+		if (!Files.exists(filePath)) {
+			this.plugin.saveResource(localeFile, false);
+		}
 	}
 
 	private URLClassLoader getClassloader() {
@@ -59,14 +75,13 @@ public class Messages {
 		try {
 			urls[0] = this.plugin.getDataFolder().toURI().toURL();
 		} catch (MalformedURLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 
 		return new URLClassLoader(urls);
 	}
 
-	private String getMessagePath(String locale) {
+	private String getLocaleFileName(String locale) {
 		return (locale.isBlank()) ? "%s.%s".formatted(BASE_NAME, EXTENSION) : "%s_%s.%s".formatted(BASE_NAME, locale, EXTENSION); 
 	}
 
@@ -75,7 +90,11 @@ public class Messages {
 	}
 
 	public String get(Message entry, Locale locale) {
-		return ResourceBundle.getBundle(BASE_NAME, locale, this.classloader).getString(entry.toString().toLowerCase());
+		return this.get(entry.toString().toLowerCase(), locale);
+	}
+
+	public String get(String entry, Locale locale) {
+		return ResourceBundle.getBundle(BASE_NAME, locale, this.classloader).getString(entry.toLowerCase());
 	}
 
 	public String get(TransactionResponse response, Locale locale) {
