@@ -28,8 +28,6 @@ public interface Shop {
 		}
 	}
 
-	public ItemFrame getItemFrame() throws ShopInvalidStateException;
-
 	public TransactionResponse buy(Player client, Economy economy) throws ShopInvalidStateException;
 
 	public TransactionResponse sell(Player client, Economy economy) throws ShopInvalidStateException;
@@ -38,13 +36,7 @@ public interface Shop {
 
 	public double sellPrice() throws ShopInvalidStateException;
 
-	public void setBuyPrice(double price) throws ShopInvalidStateException;
-
-	public void setSellPrice(double price) throws ShopInvalidStateException;
-
 	public int amount() throws ShopInvalidStateException;
-
-	public void setAmount(int amount) throws ShopInvalidStateException;
 
 	public int stock() throws ShopInvalidStateException;
 
