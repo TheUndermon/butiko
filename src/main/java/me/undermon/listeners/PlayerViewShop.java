@@ -3,7 +3,6 @@ package me.undermon.listeners;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.jetbrains.annotations.NotNull;
 
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import me.undermon.Configuration;
@@ -23,11 +22,13 @@ public final class PlayerViewShop implements Listener {
 	private final Economy economy;
 	private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 	private final Shops shops;
+	private Messages messages;
 
-	public PlayerViewShop(Configuration configuration, Economy economy, Shops shops) {
+	public PlayerViewShop(Configuration configuration, Economy economy, Shops shops, Messages messages) {
 		this.configuration = configuration;
 		this.economy = economy;
 		this.shops = shops;
+		this.messages = messages;
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -41,7 +42,7 @@ public final class PlayerViewShop implements Listener {
 					Component message = getDisplay(shop, this.configuration.getNormalShopDisplayMessage());
 					client.sendMessage(message);
 				} catch (ShopInvalidStateException e) {
-					client.sendMessage(MINI_MESSAGE.deserialize(Messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
+					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
 				}
 
 			});

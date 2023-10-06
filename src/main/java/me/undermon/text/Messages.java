@@ -1,13 +1,21 @@
 package me.undermon.text;
 
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.Locale;
 import java.util.ResourceBundle;
+
+import org.bukkit.plugin.Plugin;
 
 import me.undermon.shop.Shop.TransactionResponse;
 import me.undermon.shop.Shops.ShopResponse;
 
 public class Messages {
 	private static final String BASE_NAME = "messages";
+	private static final String EXTENSION = "properties";
+	private final Plugin plugin;
+	private URLClassLoader classloader;
 
 	public enum Message {
 		SHOP_CREATED,
@@ -35,13 +43,42 @@ public class Messages {
 		INVALID_SHOP
 	}
 
-	private Messages() {}
+	public Messages(Plugin plugin) {
+		this.plugin = plugin;
 
-	public static String get(Message entry, Locale locale) {
-		return ResourceBundle.getBundle(BASE_NAME, locale).getString(entry.toString().toLowerCase());
+		this.plugin.saveResource(getMessagePath(""), false);
+		this.plugin.saveResource(getMessagePath("en"), false);
+		this.plugin.saveResource(getMessagePath("pt_BR"), false);
+
+		this.classloader = getClassloader();
 	}
 
-	public static String get(TransactionResponse response, Locale locale) {
+	private URLClassLoader getClassloader() {
+		URL[] urls = new URL[1];
+
+		try {
+			urls[0] = this.plugin.getDataFolder().toURI().toURL();
+		} catch (MalformedURLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return new URLClassLoader(urls);
+	}
+
+	private String getMessagePath(String locale) {
+		return (locale.isBlank()) ? "%s.%s".formatted(BASE_NAME, EXTENSION) : "%s_%s.%s".formatted(BASE_NAME, locale, EXTENSION); 
+	}
+
+	public void reload() {
+		this.classloader = getClassloader();
+	}
+
+	public String get(Message entry, Locale locale) {
+		return ResourceBundle.getBundle(BASE_NAME, locale, this.classloader).getString(entry.toString().toLowerCase());
+	}
+
+	public String get(TransactionResponse response, Locale locale) {
 		Message entry = switch (response) {
 			case SOLD_SUCCESFULLY -> Message.SOLD_SUCCESFULLY;
 			case BOUGHT_SUCCESFULLY -> Message.BOUGHT_SUCCESFULLY;
@@ -56,10 +93,10 @@ public class Messages {
 			case UNKNOWN_FAILURE -> Message.UNKNOWN_FAILURE;
 		};
 		
-		return Messages.get(entry, locale);
+		return this.get(entry, locale);
 	}
 
-	public static String get(ShopResponse response, Locale locale) {
+	public String get(ShopResponse response, Locale locale) {
 		Message entry = switch (response) {
 			case SHOP_CREATED -> Message.SHOP_CREATED;
 			case ALREADY_A_SHOP -> Message.ALREADY_EXISTS;
@@ -71,6 +108,6 @@ public class Messages {
 			case SHOP_REMOVED -> Message.SHOP_REMOVED;
 		};
 		
-		return Messages.get(entry, locale);
+		return this.get(entry, locale);
 	}
 }

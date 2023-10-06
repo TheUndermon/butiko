@@ -9,6 +9,7 @@ import me.undermon.listeners.PlayerViewShop;
 import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
 import me.undermon.shop.Shops;
+import me.undermon.text.Messages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.milkbowl.vault.economy.Economy;
@@ -23,9 +24,10 @@ public final class Butiko extends JavaPlugin {
 	public void onEnable() {
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
+		Messages messages = new Messages(this);
 		Shops shops = new Shops(this);
 
-		registerListeners(shops);
+		registerListeners(shops, messages);
 		
 		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
 
@@ -34,14 +36,14 @@ public final class Butiko extends JavaPlugin {
 			actor.reply(LegacyComponentSerializer.legacyAmpersand().serialize(component));
 		});
 
-		commandHandler.register(new ShopCommand(this.configuration, shops));
+		commandHandler.register(new ShopCommand(this.configuration, shops, messages));
 	}
 
-	private void registerListeners(Shops shops) {
-		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.configuration, this.economy, shops), this);
+	private void registerListeners(Shops shops, Messages messages) {
+		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.configuration, this.economy, shops, messages), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(shops), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(shops), this);
-		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.configuration, this.economy, shops), this);
+		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.configuration, this.economy, shops, messages), this);
 	}
 
 	@Override

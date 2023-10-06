@@ -26,10 +26,12 @@ public final class ShopCommand {
 	private static final MiniMessage MINI_MESSAGE = MiniMessage.builder().tags(StandardTags.defaults()).build();
 	private Configuration configuration;
 	private Shops shops;
+	private Messages messages;
 
-	public ShopCommand(Configuration configuration, Shops shops) {
+	public ShopCommand(Configuration configuration, Shops shops, Messages messages) {
 		this.configuration = configuration;
 		this.shops = shops;
+		this.messages = messages;
 	}
 
 	@Subcommand("create")
@@ -39,9 +41,9 @@ public final class ShopCommand {
 		if (target != null && target instanceof ItemFrame itemFrame) {
 			ShopResponse result = shops.create(itemFrame, player, amount, buyPrince, sellPrice, isAdmin);
 
-			return MINI_MESSAGE.deserialize(Messages.get(result, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(result, player.locale()));
 		} else {
-			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
@@ -51,9 +53,9 @@ public final class ShopCommand {
 		if (target != null && target instanceof ItemFrame itemFrame) {
 			ShopResponse result = shops.removeAt(itemFrame);
 
-			return MINI_MESSAGE.deserialize(Messages.get(result, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(result, player.locale()));
 		} else {
-			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
@@ -66,16 +68,17 @@ public final class ShopCommand {
 			if (possibleShop.isPresent()) {
 				return Component.text(possibleShop.get().toString());
 			} else {
-				return MINI_MESSAGE.deserialize(Messages.get(Message.SHOP_NOT_FOUND, player.locale()));
+				return MINI_MESSAGE.deserialize(this.messages.get(Message.SHOP_NOT_FOUND, player.locale()));
 			}
 
 		} else {
-			return MINI_MESSAGE.deserialize(Messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
 	@Subcommand("reload")
 	public void reload() {
 		this.configuration.reload();
+		this.messages.reload();
 	}
 }

@@ -25,11 +25,13 @@ public class PlayerTransacation implements Listener {
 	private Configuration configuration;
 	private Economy economy;
 	private Shops shops;
+	private Messages messages;
 
-	public PlayerTransacation(Configuration configuration, Economy economy, Shops shops) {
+	public PlayerTransacation(Configuration configuration, Economy economy, Shops shops, Messages messages) {
 		this.configuration = configuration;
 		this.economy = economy;
 		this.shops = shops;
+		this.messages = messages;
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -47,7 +49,7 @@ public class PlayerTransacation implements Listener {
 						this.onRightClick(shop, client, this.configuration.isButtonsReversed());
 					}
 				} catch (ShopInvalidStateException e) {
-					client.sendMessage(MINI_MESSAGE.deserialize(Messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
+					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
 				}
 			});
 		}
@@ -74,7 +76,7 @@ public class PlayerTransacation implements Listener {
 
 		TransactionResponse response = shop.sell(player, economy);
 
-		Component message = parse(shop, Messages.get(response, player.locale()));
+		Component message = parse(shop, this.messages.get(response, player.locale()));
 
 		player.sendMessage(message);
 	}
@@ -84,7 +86,7 @@ public class PlayerTransacation implements Listener {
 
 		TransactionResponse response = shop.buy(player, economy);
 
-		Component message = parse(shop, Messages.get(response, player.locale()));
+		Component message = parse(shop, this.messages.get(response, player.locale()));
 
 		player.sendMessage(message);
 	}
