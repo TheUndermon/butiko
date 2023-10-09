@@ -1,6 +1,7 @@
 package me.undermon.text;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -10,55 +11,113 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import me.undermon.shop.Shop;
+import me.undermon.shop.exceptions.ShopInvalidStateException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.milkbowl.vault.economy.Economy;
 
-public class ButikoTagResolvers {
-	private static boolean hasPAPI = false;
+public final class ButikoTagResolvers {
 	
+	private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+
 	private ButikoTagResolvers() {}
 
-	public static boolean isHasPAPI() {
-		return hasPAPI;
+	private enum PREDICATES {
+		BUYS_SELLS,
+		BUYS,
+		NOT_BUYS,
+		SELLS,
+		NOT_SELLS,
+		STOCK,
+		NOT_STOCK,
+		ADMIN,
+		NOT_ADMIN
 	}
 
-	public static void setHasPAPI(boolean hasPAPI) {
-		ButikoTagResolvers.hasPAPI = hasPAPI;
+	public static TagResolver shop(Shop shop, Economy economy) throws ShopInvalidStateException {
+		return TagResolver.resolver(owner(shop.owner()), product(shop.product()), amount(shop.amount()), stock(shop.stock(),
+			shop.amount()), buyPrice(economy.format(shop.buyPrice())), sellPrice(economy.format(shop.sellPrice())));
 	}
 
-	public static TagResolver owner(OfflinePlayer owner) {
+	private static TagResolver owner(OfflinePlayer owner) {
 		return Placeholder.component("owner", Component.text(owner.getName()));
 	}
 
-	public static TagResolver product(ItemStack product) {
+	private static TagResolver product(ItemStack product) {
 		return Placeholder.component("product", Component.translatable(product));
 	}
 
-	public static TagResolver amount(int amount) {
+	private static TagResolver amount(int amount) {
 		return Placeholder.component("amount", Component.text(amount));
 	}
 
-	public static TagResolver stock(int stock, int amount) {
+	private static TagResolver stock(int stock, int amount) {
 		return Placeholder.component("stock", 
 				Component.text((stock < Integer.MAX_VALUE) ? String.valueOf(stock / amount) : "∞"));
 	}
 
-	public static TagResolver buyPrice(String price) {
+	private static TagResolver buyPrice(String price) {
 		return Placeholder.component("buy", Component.text(price));
 	}
 
-	public static TagResolver sellPrice(String price) {
+	private static TagResolver sellPrice(String price) {
 		return Placeholder.component("sell", Component.text(price));
+	}
+
+	public static TagResolver message(Messages messages, Locale locale) {
+		return TagResolver.resolver("message", (args, context) -> {
+			String entry = args.pop().toString();
+
+			return Tag.preProcessParsed(messages.get(entry, locale));
+		});
+	}
+
+	public static TagResolver predicate(Shop shop) throws ShopInvalidStateException {
+		boolean buys = shop.buyPrice() > 0;
+		boolean sells = shop.sellPrice() > 0;
+		boolean hasStock = shop.stock() > 0;
+
+		return TagResolver.resolver("if", (args, context) -> {
+			String condition = args.pop().value();
+			String input = args.pop().value();
+			
+
+			switch (PREDICATES.valueOf(condition.toUpperCase())) {
+				case BUYS_SELLS:
+					return inputOrEmpty(buys && sells, input);
+				case BUYS:
+					return inputOrEmpty(buys, input);
+				case NOT_BUYS:
+					return inputOrEmpty(!buys, input);
+				case SELLS:
+					return inputOrEmpty(sells, input);
+				case NOT_SELLS:
+					return inputOrEmpty(!sells, input);
+				case STOCK:
+					return inputOrEmpty(hasStock, input);
+				case NOT_STOCK:
+					return inputOrEmpty(!hasStock, input);
+				default:
+					return Tag.preProcessParsed("");
+			}
+		});
+	}
+
+	private static Tag inputOrEmpty(boolean value, String input) {
+		return (value) ? Tag.preProcessParsed(input) : Tag.preProcessParsed("");
 	}
 
 	public static TagResolver enchantments(ItemStack product) {
 		return TagResolver.resolver("enchantments", (args, context) -> {
-			Component prefix = Component.text(args.pop().toString());
-			Component infix = Component.text(args.pop().toString());
-			Component sufix = Component.text(args.pop().toString());
+			Component prefix = MINI_MESSAGE.deserialize(args.pop().value());
+			Component infix = MINI_MESSAGE.deserialize(args.pop().value());
+			Component sufix = MINI_MESSAGE.deserialize(args.pop().value());
 			
 			ItemMeta itemeta = product.getItemMeta();
 			Map<Enchantment, Integer> enchants = (itemeta instanceof EnchantmentStorageMeta storage) ?
@@ -78,10 +137,11 @@ public class ButikoTagResolvers {
 				Component sufixToAppend = (i == isLast) ? sufix: Component.empty();
 				
 				lore.append(
-				prefixToAppend.
-				append(name.appendSpace().append(level)).
-				append(infixToAppend).
-				append(sufixToAppend));
+					prefixToAppend.
+					append(name.appendSpace().append(level)).
+					append(infixToAppend).
+					append(sufixToAppend)
+				);
 			}
 			
 			return Tag.inserting(lore.build());
@@ -90,30 +150,30 @@ public class ButikoTagResolvers {
 
 	public static TagResolver lore(ItemStack product) {
 		return TagResolver.resolver("lore", (args, context) -> {
-			Component prefix = Component.text(args.pop().toString());
-			Component infix = Component.text(args.pop().toString());
-			Component sufix = Component.text(args.pop().toString());
+			String prefix = args.pop().value();
+			String infix = args.pop().value();
+			String sufix = args.pop().value();
 			
-			Builder builder = Component.text();
+			StringBuilder builder = new StringBuilder();
 			List<Component> lore = (product.lore() != null) ? product.lore(): List.of();
 
 			for (int i = 0; i < lore.size(); i++) {
-				var name = lore.get(i);
+				String name = PlainTextComponentSerializer.plainText().serialize(lore.get(i));
 				
 				int isLast = lore.size() - 1;
 				
-				Component prefixToAppend = (i == 0) ? prefix: Component.empty();
-				Component infixToAppend = (i != isLast) ? infix: Component.empty();
-				Component sufixToAppend = (i == isLast) ? sufix: Component.empty();
+				String prefixToAppend = (i == 0) ? prefix: "";
+				String infixToAppend = (i != isLast) ? infix: "";
+				String sufixToAppend = (i == isLast) ? sufix: "";
 				
-				builder.append(
-				prefixToAppend.
-				append(name).
-				append(infixToAppend).
-				append(sufixToAppend));
+				builder.
+					append(prefixToAppend).
+					append(name).
+					append(infixToAppend).
+					append(sufixToAppend);
 			}
 			
-			return Tag.inserting(builder.build());
+			return Tag.preProcessParsed(builder.toString());
 		});
 	}
 }

@@ -16,10 +16,15 @@ public class Configuration {
 	}
 
 	public String getNormalShopDisplayMessage() {
-		return this.plugin.getConfig().getString("normal-shop-message");
+		return this.plugin.getConfig().getString("normal-shop-display");
+	}
+
+	public String getAdminShopDisplayMessage() {
+		return this.plugin.getConfig().getString("admin-shop-display");
 	}
 
 	public boolean isButtonsReversed() {
 		return this.plugin.getConfig().getBoolean("reverse-buttons");
 	}
+
 }

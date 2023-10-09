@@ -49,7 +49,7 @@ public class PlayerTransacation implements Listener {
 						this.onRightClick(shop, client, this.configuration.isButtonsReversed());
 					}
 				} catch (ShopInvalidStateException e) {
-					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
+					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.TRANSACTION_INVALID_SHOP, client.locale()), StandardTags.defaults()));
 				}
 			});
 		}
@@ -92,13 +92,6 @@ public class PlayerTransacation implements Listener {
 	}
 
 	private Component parse(Shop shop, String input) throws ShopInvalidStateException {
-		return MINI_MESSAGE.deserialize(input,
-			ButikoTagResolvers.owner(shop.owner()),
-			ButikoTagResolvers.product(shop.product()),
-			ButikoTagResolvers.amount(shop.amount()),
-			ButikoTagResolvers.stock(shop.stock(), shop.amount()),
-			ButikoTagResolvers.buyPrice(this.economy.format(shop.buyPrice())),
-			ButikoTagResolvers.sellPrice(this.economy.format(shop.sellPrice()))
-		);
+		return MINI_MESSAGE.deserialize(input, ButikoTagResolvers.shop(shop, this.economy));
 	}
 }

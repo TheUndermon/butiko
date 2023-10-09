@@ -39,25 +39,29 @@ public final class PlayerViewShop implements Listener {
 
 				Player client = event.getPlayer();
 				try {
-					Component message = getDisplay(shop, this.configuration.getNormalShopDisplayMessage());
+					Component message;
+
+					if (shop.isAdmin()) {
+						message = getDisplay(shop, client, this.configuration.getAdminShopDisplayMessage());						
+					} else {
+						message = getDisplay(shop, client, this.configuration.getNormalShopDisplayMessage());
+					}
+
 					client.sendMessage(message);
 				} catch (ShopInvalidStateException e) {
-					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.INVALID_SHOP, client.locale()), StandardTags.defaults()));
+					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.TRANSACTION_INVALID_SHOP, client.locale()), StandardTags.defaults()));
 				}
 
 			});
 		}
 	}
 
-	private Component getDisplay(Shop shop, String input) throws ShopInvalidStateException {
+	private Component getDisplay(Shop shop, Player client, String input) throws ShopInvalidStateException {
 			return MINI_MESSAGE.deserialize(input,
-				ButikoTagResolvers.owner(shop.owner()),
-				ButikoTagResolvers.product(shop.product()),
-				ButikoTagResolvers.amount(shop.amount()),
-				ButikoTagResolvers.stock(shop.stock(), shop.amount()),
-				ButikoTagResolvers.buyPrice(this.economy.format(shop.buyPrice())),
-				ButikoTagResolvers.sellPrice(this.economy.format(shop.sellPrice())),
+				ButikoTagResolvers.shop(shop, this.economy),
+				ButikoTagResolvers.message(this.messages, client.locale()),
 				ButikoTagResolvers.lore(shop.product()),
+				ButikoTagResolvers.predicate(shop),
 				ButikoTagResolvers.enchantments(shop.product())
 			);
 	}

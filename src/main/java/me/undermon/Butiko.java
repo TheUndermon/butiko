@@ -2,6 +2,8 @@ package me.undermon;
 
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
 
 import me.undermon.commands.ShopCommand;
 import me.undermon.listeners.PlayerTransacation;
@@ -22,9 +24,10 @@ public final class Butiko extends JavaPlugin {
 	
 	@Override
 	public void onEnable() {
+		Logger logger = this.getSLF4JLogger();
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
-		Messages messages = new Messages(this);
+		Messages messages = new Messages(this, logger);
 		Shops shops = new Shops(this);
 
 		registerListeners(shops, messages);

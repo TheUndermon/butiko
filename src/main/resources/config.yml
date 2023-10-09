@@ -1,2 +1,5 @@
-normal-shop-message: "<gold><i><amount>x</i> <product> <enchantments:'(':', ':')'></gold><newline><yellow><lore:' · ':'\n · ':'\n'></yellow><green>Sell <i><sell></i></green> · <red>Buy <i><buy></i></red> · <i><stock></i> packs in stock.<aqua><newline>Owned by <owner></aqua>"
+normal-shop-display: "<aqua>   --- <message:'display_player_shop'> ---</aqua><newline><gold><i><amount>x</i> <product> <enchantments:'(':', ':')'></gold><newline><yellow><lore:' · ':'<newline> · ':'<newline>'></yellow><if:'sells':'<green><message:'display_selling_for'></green>'><if:'buys_sells':' · '><if:'buys':'<red><message:'display_buying_for'></red>'> · <if:'stock':'<grey><message:'display_with_stock'></grey>'><if:'not_stock':'<grey><message:'display_no_stock'></grey>'>"
+
+admin-shop-display: "<aqua>   --- <message:'display_server_shop'> ---</aqua><newline><gold><i><amount>x</i> <product> <enchantments:'(':', ':')'></gold><newline><yellow><lore:'  · ':'<newline>  · ':'<newline>'></yellow><if:'sells':'<green><message:'display_selling_for'></green>'><if:'buys_sells':' · '><if:'buys':'<red><message:'display_buying_for'></red>'>"
+
 reverse-buttons: false

@@ -43,7 +43,7 @@ public final class ShopCommand {
 
 			return MINI_MESSAGE.deserialize(this.messages.get(result, player.locale()));
 		} else {
-			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
@@ -55,7 +55,7 @@ public final class ShopCommand {
 
 			return MINI_MESSAGE.deserialize(this.messages.get(result, player.locale()));
 		} else {
-			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 
@@ -68,11 +68,11 @@ public final class ShopCommand {
 			if (possibleShop.isPresent()) {
 				return Component.text(possibleShop.get().toString());
 			} else {
-				return MINI_MESSAGE.deserialize(this.messages.get(Message.SHOP_NOT_FOUND, player.locale()));
+				return MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_NOT_FOUND, player.locale()));
 			}
 
 		} else {
-			return MINI_MESSAGE.deserialize(this.messages.get(Message.MUST_LOOK_AT_ITEMFRAME, player.locale()));
+			return MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
 		}
 	}
 

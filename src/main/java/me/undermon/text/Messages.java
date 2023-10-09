@@ -7,49 +7,61 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
 import org.bukkit.plugin.Plugin;
+import org.slf4j.Logger;
 
 import me.undermon.shop.Shop.TransactionResponse;
 import me.undermon.shop.Shops.ShopResponse;
 
-public class Messages {
+public final class Messages {
 	private static final String BASE_NAME = "messages";
 	private static final String EXTENSION = "properties";
 	private final Plugin plugin;
 	private URLClassLoader classloader;
+	private Logger logger;
 
 	public enum Message {
-		SHOP_CREATED,
-		SHOP_REMOVED,
-		SHOP_NOT_FOUND,
-		ALREADY_EXISTS,
-		EMPTY_ITEMFRAME,
-		INVALID_AMOUNT,
-		INVALID_PRICE,
-		INVALID_CONTAINER,
-		BOUGHT_SUCCESFULLY,
-		SOLD_SUCCESFULLY,
-		BUY_ONLY,
-		SELL_ONLY,
-		NO_STOCK,
-		SHOP_NO_FUNDS,
-		SHOP_NO_SPACE,
-		CLIENT_NO_FUNDS,
-		CLIENT_NO_SPACE,
-		CLIENT_NO_ITEM,
-		MUST_LOOK_AT_ITEMFRAME,
-		NO_PERMISSION,
-		NO_SHOPS_AVAILABLE,
-		UNKNOWN_FAILURE,
-		INVALID_SHOP
+		COMMAND_SHOP_CREATED,
+		COMMAND_SHOP_REMOVED,
+		COMMAND_SHOP_NOT_FOUND,
+		COMMAND_ALREADY_EXISTS,
+		COMMAND_EMPTY_ITEMFRAME,
+		COMMAND_INVALID_AMOUNT,
+		COMMAND_INVALID_PRICE,
+		COMMAND_INVALID_CONTAINER,
+		COMMAND_MUST_LOOK_AT_ITEMFRAME,
+		COMMAND_NO_PERMISSION,
+		COMMAND_NO_SHOPS_AVAILABLE,
+		TRANSACTION_BOUGHT_SUCCESFULLY,
+		TRANSACTION_SOLD_SUCCESFULLY,
+		TRANSACTION_BUY_ONLY,
+		TRANSACTION_SELL_ONLY,
+		TRANSACTION_NO_STOCK,
+		TRANSACTION_SHOP_NO_FUNDS,
+		TRANSACTION_SHOP_NO_SPACE,
+		TRANSACTION_CLIENT_NO_FUNDS,
+		TRANSACTION_CLIENT_NO_SPACE,
+		TRANSACTION_CLIENT_NO_ITEM,
+		TRANSACTION_UNKNOWN_FAILURE,
+		TRANSACTION_INVALID_SHOP,
+		DISPLAY_SELLING_FOR,
+		DISPLAY_BUYING_FOR,
+		DISPLAY_WITH_STOCK,
+		DISPLAY_NO_STOCK;
+
+		public String getKey() {
+			return this.toString().toLowerCase();
+		} 
 	}
 
-	public Messages(Plugin plugin) {
+	public Messages(Plugin plugin, Logger logger) {
 		this.plugin = plugin;
+		this.logger = logger;
 
-		this.saveLocaleFiles(new String[] {"", "en", "pt_BR"});
+		this.saveLocaleFiles(new String[] {""});
 		
 		this.classloader = getClassloader();
 	}
@@ -94,22 +106,27 @@ public class Messages {
 	}
 
 	public String get(String entry, Locale locale) {
-		return ResourceBundle.getBundle(BASE_NAME, locale, this.classloader).getString(entry.toLowerCase());
+		try {
+			return ResourceBundle.getBundle(BASE_NAME, locale, this.classloader).getString(entry.toLowerCase());
+		} catch (MissingResourceException e) {
+			this.logger.warn("Couldn't find message: %s".formatted(e.getKey()));
+			return "<not found: %s>".formatted(e.getKey());
+		}
 	}
 
 	public String get(TransactionResponse response, Locale locale) {
 		Message entry = switch (response) {
-			case SOLD_SUCCESFULLY -> Message.SOLD_SUCCESFULLY;
-			case BOUGHT_SUCCESFULLY -> Message.BOUGHT_SUCCESFULLY;
-			case BUY_ONLY -> Message.BUY_ONLY;
-			case SELL_ONLY -> Message.SELL_ONLY;
-			case CLIENT_NO_FUNDS -> Message.CLIENT_NO_FUNDS;
-			case CLIENT_NO_SPACE -> Message.CLIENT_NO_SPACE;
-			case NO_STOCK -> Message.NO_STOCK;
-			case SHOP_NO_FUNDS -> Message.SHOP_NO_FUNDS;
-			case SHOP_NO_SPACE -> Message.SHOP_NO_SPACE;
-			case CLIENT_NO_ITEM -> Message.CLIENT_NO_ITEM;
-			case UNKNOWN_FAILURE -> Message.UNKNOWN_FAILURE;
+			case SOLD_SUCCESFULLY -> Message.TRANSACTION_SOLD_SUCCESFULLY;
+			case BOUGHT_SUCCESFULLY -> Message.TRANSACTION_BOUGHT_SUCCESFULLY;
+			case BUY_ONLY -> Message.TRANSACTION_BUY_ONLY;
+			case SELL_ONLY -> Message.TRANSACTION_SELL_ONLY;
+			case CLIENT_NO_FUNDS -> Message.TRANSACTION_CLIENT_NO_FUNDS;
+			case CLIENT_NO_SPACE -> Message.TRANSACTION_CLIENT_NO_SPACE;
+			case NO_STOCK -> Message.TRANSACTION_NO_STOCK;
+			case SHOP_NO_FUNDS -> Message.TRANSACTION_SHOP_NO_FUNDS;
+			case SHOP_NO_SPACE -> Message.TRANSACTION_SHOP_NO_SPACE;
+			case CLIENT_NO_ITEM -> Message.TRANSACTION_CLIENT_NO_ITEM;
+			case UNKNOWN_FAILURE -> Message.TRANSACTION_UNKNOWN_FAILURE;
 		};
 		
 		return this.get(entry, locale);
@@ -117,14 +134,14 @@ public class Messages {
 
 	public String get(ShopResponse response, Locale locale) {
 		Message entry = switch (response) {
-			case SHOP_CREATED -> Message.SHOP_CREATED;
-			case ALREADY_A_SHOP -> Message.ALREADY_EXISTS;
-			case EMPTY_ITEMFRAME -> Message.EMPTY_ITEMFRAME;
-			case INVALID_AMOUNT -> Message.INVALID_AMOUNT;
-			case INVALID_BLOCK -> Message.INVALID_CONTAINER;
-			case INVALID_PRICE -> Message.INVALID_PRICE;
-			case NOT_A_SHOP -> Message.SHOP_NOT_FOUND;
-			case SHOP_REMOVED -> Message.SHOP_REMOVED;
+			case SHOP_CREATED -> Message.COMMAND_SHOP_CREATED;
+			case ALREADY_A_SHOP -> Message.COMMAND_ALREADY_EXISTS;
+			case EMPTY_ITEMFRAME -> Message.COMMAND_EMPTY_ITEMFRAME;
+			case INVALID_AMOUNT -> Message.COMMAND_INVALID_AMOUNT;
+			case INVALID_BLOCK -> Message.COMMAND_INVALID_CONTAINER;
+			case INVALID_PRICE -> Message.COMMAND_INVALID_PRICE;
+			case NOT_A_SHOP -> Message.COMMAND_SHOP_NOT_FOUND;
+			case SHOP_REMOVED -> Message.COMMAND_SHOP_REMOVED;
 		};
 		
 		return this.get(entry, locale);

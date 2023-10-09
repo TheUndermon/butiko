@@ -1,7 +1,6 @@
 package me.undermon.shop;
 
 import org.bukkit.OfflinePlayer;
-import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
