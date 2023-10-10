@@ -52,7 +52,6 @@ public abstract class BaseSubcommand {
 	}
 
 	List<String> getCompletition(List<String> args) {
-		System.out.println( "(%s) %s".formatted(args.size(), args));
 		List<String> suggestions = new ArrayList<>();
 
 		String previousArgument = (args.size() - 1 >= 1) ? args.get(args.size() - 2) : "";
@@ -65,6 +64,10 @@ public abstract class BaseSubcommand {
 		} else {
 
 			suggestions.addAll(getPositionalCompletitions(args));
+		}
+
+		if (hasInvalidFlags(args)) {
+			return List.of();
 		}
 
 		suggestions.addAll(this.options.getOptions().stream().map(option -> "-" + option.getOpt()).toList());
@@ -95,6 +98,18 @@ public abstract class BaseSubcommand {
 		} else {
 			return List.of();
 		}
+	}
+
+	private boolean hasInvalidFlags(List<String> args) {
+		List<String> l = args.subList(0, (args.size() - 1 >= 1) ? args.size() - 1 : 0);
+
+		for (String string : l) {
+			if (string.startsWith("-") && !this.options.hasOption(string)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	protected abstract boolean onCommand();

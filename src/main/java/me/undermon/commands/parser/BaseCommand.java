@@ -1,6 +1,5 @@
 package me.undermon.commands.parser;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,21 +30,26 @@ public abstract class BaseCommand implements TabExecutor {
 
 	@Override
 	public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-		System.out.println( "(%s) %s".formatted(args.length, Arrays.toString(args)));
-		String subcommand = args[0];
+		String currentArgument = args[0];
 
-		if (this.subcommands.containsKey(subcommand)) {
-			return this.subcommands.get(subcommand).getCompletition(skipFirstElement(args));
+		if (this.subcommands.containsKey(currentArgument) && args.length > 1) {
+			return this.subcommands.get(currentArgument).getCompletition(skipFirstElement(args));
 		}
 
 		if (this.defaultSubcommand != null) {
 			List<String> completition = this.defaultSubcommand.getCompletition(skipFirstElement(args));
 			completition.addAll(this.subcommands.keySet());
 
-			return completition.stream().filter(arg -> arg.startsWith(subcommand)).toList();
+			return completition.stream().filter(arg -> arg.startsWith(currentArgument)).toList();
 		}
 
-		return this.subcommands.keySet().stream().toList();
+		if (args.length > 1) {
+			return List.of();
+		} else {
+			return this.subcommands.keySet().stream().
+				filter(arg -> arg.toLowerCase().startsWith(currentArgument)).
+				toList();
+		}
 	}
 
 	@Override
@@ -67,5 +71,3 @@ public abstract class BaseCommand implements TabExecutor {
 		return Stream.of(args).skip(1).collect(Collectors.toList());
 	}
 }
-
-

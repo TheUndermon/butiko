@@ -2,14 +2,17 @@ package me.undermon.commands;
 
 import java.util.List;
 
-import me.undermon.commands.parser.Subcommand;
+import me.undermon.commands.parser.BaseSubcommand;
 
-public class ReloadSubcommand extends Subcommand {
+public class ReloadSubcommand extends BaseSubcommand {
 
 	protected ReloadSubcommand() {
 		super("reload");
 
-		this.addPositional("config",t -> List.of(), Integer::parseInt);
+		this.addPositional("config",t -> List.of("something.yml"));
+		this.addPositional("template",t -> List.of("something.template"));
+		this.addPositional("executor",t -> List.of("some executor"));
+
 	}
 
 	@Override
