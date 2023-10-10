@@ -5,11 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.UnaryOperator;
 
+import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
+import org.apache.commons.cli.ParseException;
 
 public abstract class BaseSubcommand {
 	private static final char VALUE_SEPARATOR = ' ';
@@ -19,11 +20,6 @@ public abstract class BaseSubcommand {
 	private List<String> positionalOptions = new ArrayList<>();
 	private Map<String, Function<String, ?>> converters = new HashMap<>();
 	private Map<String, Function<String, List<String>>> autocompleters = new HashMap<>();
-	private Map<String, Parameter<?>> parameters = new HashMap<>();
-
-	private record Parameter<T>(String name, UnaryOperator<String> autocompleter, Function<String, T> converter) {
-
-	}
 
 	protected BaseSubcommand(String name) {
 		this.name = name;
@@ -33,13 +29,12 @@ public abstract class BaseSubcommand {
 		return this.name;
 	}
 
-	protected <T> void addPositional(String name, Function<String, List<String>> autocompleter, Function<String, T> converter) {
+	protected void addPositional(String name, Function<String, List<String>> autocompleter) {
 		if (this.positionalOptions.contains(name)) {
 			throw new IllegalArgumentException();
 		}
 
 		this.positionalOptions.add(name);
-		this.converters.put(name, converter);
 		this.autocompleters.put(name, autocompleter);
 	}
 
@@ -53,41 +48,55 @@ public abstract class BaseSubcommand {
 	}
 
 	boolean execute(List<String> list) {
-/* 		try {
-			CommandLine result = PARSER.parse(options, args);
-
-			result.getArgList();
-
-		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} */
-
-
-
 		return this.onCommand();
 	}
 
 	List<String> getCompletition(List<String> args) {
-		String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
-		String previousArgument = (args.size() - 1 >= 1) ? args.get(args.size() - 2) : "";
-		
-		if (this.positionalOptions.contains(previousArgument)) {
+		System.out.println( "(%s) %s".formatted(args.size(), args));
+		List<String> suggestions = new ArrayList<>();
 
-			return this.autocompleters.get(previousArgument).apply(currentArgument);
-		} else if (this.options.hasOption(previousArgument) && this.options.getOption(previousArgument).hasArg()) {
+		String previousArgument = (args.size() - 1 >= 1) ? args.get(args.size() - 2) : "";
+		boolean isPreviousFlag = this.options.hasOption(previousArgument) && this.options.getOption(previousArgument).hasArg();
+
+		if (isPreviousFlag) {
+			String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
 
 			return this.autocompleters.get(previousArgument.replaceFirst("-", "")).apply(currentArgument);
 		} else {
-			List<String> suggestions = new ArrayList<>();
-			suggestions.addAll(this.positionalOptions);
-			suggestions.addAll(this.options.getOptions().stream().map(option -> "-" + option.getOpt()).toList());
-			suggestions.removeAll(args);			
 
-			return suggestions;	
+			suggestions.addAll(getPositionalCompletitions(args));
+		}
+
+		suggestions.addAll(this.options.getOptions().stream().map(option -> "-" + option.getOpt()).toList());
+		suggestions.removeAll(args);			
+
+		return suggestions;
+	}
+
+	private List<String> getPositionalCompletitions(List<String> args) {
+		String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
+
+		if (!this.positionalOptions.isEmpty() && !args.isEmpty()) {
+			try {
+				CommandLine result = PARSER.parse(this.options, args.toArray(new String[args.size()]));
+
+				int currentPositional = result.getArgList().size() - 1;
+
+				return this.autocompleters.get(this.positionalOptions.get(currentPositional)).apply(currentArgument);
+
+			} catch (IndexOutOfBoundsException | ParseException e) {
+				// Expected exceptions. Do nothing.
+				return List.of();
+			} catch (Exception e) {
+				// Catch and print unexpected exceptions.
+				e.printStackTrace();
+				return List.of();
+			}
+		} else {
+			return List.of();
 		}
 	}
 
 	protected abstract boolean onCommand();
-	
+
 }
