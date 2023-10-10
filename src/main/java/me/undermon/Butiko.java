@@ -5,6 +5,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
+import me.undermon.commands.ButikoCommand;
 import me.undermon.commands.ShopCommand;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
@@ -31,7 +32,13 @@ public final class Butiko extends JavaPlugin {
 		Shops shops = new Shops(this);
 
 		registerListeners(shops, messages);
-		
+
+		ButikoCommand butikoCommand = new ButikoCommand(messages);
+
+		this.getCommand("butiko").setExecutor(butikoCommand);
+		this.getCommand("butiko").setTabCompleter(butikoCommand);
+
+		/* 
 		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
 
 		commandHandler.registerResponseHandler(String.class, ResponseHandler::reply);
@@ -39,7 +46,8 @@ public final class Butiko extends JavaPlugin {
 			actor.reply(LegacyComponentSerializer.legacyAmpersand().serialize(component));
 		});
 
-		commandHandler.register(new ShopCommand(this.configuration, shops, messages));
+		commandHandler.register(new ShopCommand(this.configuration, shops, messages)); */
+
 	}
 
 	private void registerListeners(Shops shops, Messages messages) {

@@ -4,3 +4,62 @@ main: me.undermon.Butiko
 description: ${project.description}
 api-version: '1.13'
 depend: [Vault]
+
+permissions :
+  butiko.*:
+    description: "This is a permission node"
+    default: op
+    children:
+      butiko.shop.*: true
+      butiko.admin.*: true
+  # Normal shop
+  butiko.shop.*:
+    description: "This is another permission node"
+    default: op
+    children:
+      butiko.shop.sell: true
+      butiko.shop.buy: true
+      butiko.shop.remove: true
+  butiko.shop.sell:
+    description: "This is a permission node"
+    default: op
+  butiko.shop.buy:
+    description: "This is a permission node"
+    default: op
+  butiko.shop.remove:
+    description: "This is a permission node"
+    default: op
+  # Admin shop
+  butiko.admin.*:
+    description: "This is another permission node"
+    default: op
+    children:
+      butiko.admin.reload: true
+      butiko.admin.shop.*: true
+  butiko.admin.reload:
+    description: "Reloads the configuration and message files"
+    default: op
+  butiko.admin.shop.*:
+    description: "This is another permission node"
+    default: op
+    children:
+      butiko.admin.shop.sell: true
+      butiko.admin.shop.buy: true
+      butiko.admin.shop.remove: true
+  butiko.admin.shop.sell:
+    description: "This is a permission node"
+    default: op
+  butiko.admin.shop.buy:
+    description: "This is a permission node"
+    default: op
+  butiko.admin.shop.remove:
+    description: "This is a permission node"
+    default: op
+
+commands:
+  butiko:
+    aliases: [b]
+    description: "This is a command"
+    usage: "/command <arg>"
+    permission: butiko
+    permission-message: "You do not have permission to use this command"
