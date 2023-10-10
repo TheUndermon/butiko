@@ -12,10 +12,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 
 public abstract class BaseCommand implements TabExecutor {
-	private Map<String, Subcommand> subcommands = new HashMap<>();
-	private Subcommand defaultSubcommand;
+	private Map<String, BaseSubcommand> subcommands = new HashMap<>();
+	private BaseSubcommand defaultSubcommand;
 
-	protected void addSubcommand(Subcommand subcommand) {
+	protected void addSubcommand(BaseSubcommand subcommand) {
 		String subcommandName = subcommand.getName();
 
 		if (this.subcommands.containsKey(subcommandName)) {
@@ -25,7 +25,7 @@ public abstract class BaseCommand implements TabExecutor {
 		this.subcommands.put(subcommandName, subcommand);
 	}
 
-	protected void setDefaultSubcommand(Subcommand subcommand) {
+	protected void setDefaultSubcommand(BaseSubcommand subcommand) {
 		this.defaultSubcommand = subcommand;
 	}
 

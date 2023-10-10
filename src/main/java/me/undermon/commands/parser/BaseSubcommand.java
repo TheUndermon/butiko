@@ -11,7 +11,7 @@ import org.apache.commons.cli.DefaultParser;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 
-public abstract class Subcommand {
+public abstract class BaseSubcommand {
 	private static final char VALUE_SEPARATOR = ' ';
 	private static final DefaultParser PARSER = new DefaultParser();
 	private String name;
@@ -25,7 +25,7 @@ public abstract class Subcommand {
 
 	}
 
-	protected Subcommand(String name) {
+	protected BaseSubcommand(String name) {
 		this.name = name;
 	}
 
