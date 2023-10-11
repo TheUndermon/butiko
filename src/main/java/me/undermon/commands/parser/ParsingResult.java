@@ -4,8 +4,8 @@ public record ParsingResult(ParsingResultType type, String parameter) {
 	enum ParsingResultType {
 		SUCCESS,
 		PARAMETER_MISSING_ARGUMENT,
-		PARAMETER_NOT_KNOWN,
-		REQUIRED_PARAMETER_MISSING
+		UNKNOWN_PARAMETER,
+		MISSING_REQUIRED_PARAMETER
 	}
 
 	public boolean isSuccess() {
@@ -21,10 +21,10 @@ public record ParsingResult(ParsingResultType type, String parameter) {
 	}
 
 	static ParsingResult unknownParameter(String parameter) {
-		return new ParsingResult(ParsingResultType.PARAMETER_NOT_KNOWN, parameter);
+		return new ParsingResult(ParsingResultType.UNKNOWN_PARAMETER, parameter);
 	}
 
 	static ParsingResult missingRequired(String parameter) {
-		return new ParsingResult(ParsingResultType.REQUIRED_PARAMETER_MISSING, parameter);
+		return new ParsingResult(ParsingResultType.MISSING_REQUIRED_PARAMETER, parameter);
 	}
 }
