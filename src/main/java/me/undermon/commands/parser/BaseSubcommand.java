@@ -18,7 +18,6 @@ public abstract class BaseSubcommand {
 	private String name;
 	private Options options = new Options();
 	private List<String> positionalOptions = new ArrayList<>();
-	private Map<String, Function<String, ?>> converters = new HashMap<>();
 	private Map<String, Function<String, List<String>>> autocompleters = new HashMap<>();
 
 	protected BaseSubcommand(String name) {
@@ -38,8 +37,8 @@ public abstract class BaseSubcommand {
 		this.autocompleters.put(name, autocompleter);
 	}
 
-	protected void addFlag(String name, Function<String, List<String>> autocompleter) {
-		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(true).build());
+	protected void addFlag(String name, boolean isRequired, Function<String, List<String>> autocompleter) {
+		this.options.addOption(Option.builder(name).required(isRequired).valueSeparator(VALUE_SEPARATOR).hasArg(true).build());
 		this.autocompleters.put(name, autocompleter);
 	}
 
@@ -48,7 +47,7 @@ public abstract class BaseSubcommand {
 	}
 
 	boolean execute(List<String> list) {
-		return this.onCommand();
+		return false;
 	}
 
 	List<String> getCompletition(List<String> args) {
@@ -56,9 +55,9 @@ public abstract class BaseSubcommand {
 
 		String previousArgument = (args.size() - 1 >= 1) ? args.get(args.size() - 2) : "";
 		boolean isPreviousFlag = this.options.hasOption(previousArgument) && this.options.getOption(previousArgument).hasArg();
+		String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
 
 		if (isPreviousFlag) {
-			String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
 
 			return this.autocompleters.get(previousArgument.replaceFirst("-", "")).apply(currentArgument);
 		} else {
@@ -73,7 +72,7 @@ public abstract class BaseSubcommand {
 		suggestions.addAll(this.options.getOptions().stream().map(option -> "-" + option.getOpt()).toList());
 		suggestions.removeAll(args);			
 
-		return suggestions;
+		return suggestions.stream().filter(t -> t.startsWith(currentArgument)).toList();
 	}
 
 	private List<String> getPositionalCompletitions(List<String> args) {
@@ -83,7 +82,7 @@ public abstract class BaseSubcommand {
 			try {
 				CommandLine result = PARSER.parse(this.options, args.toArray(new String[args.size()]));
 
-				int currentPositional = result.getArgList().size() - 1;
+				int currentPositional = (int) result.getArgList().stream().filter(t -> !t.isBlank()).count() - 1;
 
 				return this.autocompleters.get(this.positionalOptions.get(currentPositional)).apply(currentArgument);
 
@@ -101,10 +100,10 @@ public abstract class BaseSubcommand {
 	}
 
 	private boolean hasInvalidFlags(List<String> args) {
-		List<String> l = args.subList(0, (args.size() - 1 >= 1) ? args.size() - 1 : 0);
+		List<String> argsWithoutLast = args.subList(0, (args.size() - 1 >= 1) ? args.size() - 1 : 0);
 
-		for (String string : l) {
-			if (string.startsWith("-") && !this.options.hasOption(string)) {
+		for (String arg : argsWithoutLast) {
+			if (arg.startsWith("-") && !this.options.hasOption(arg)) {
 				return true;
 			}
 		}
@@ -112,6 +111,6 @@ public abstract class BaseSubcommand {
 		return false;
 	}
 
-	protected abstract boolean onCommand();
+	protected abstract boolean onCommand(ParsingResult parsingResult);
 
 }
