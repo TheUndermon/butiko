@@ -1,6 +1,7 @@
 package me.undermon.commands.parser;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,11 +47,8 @@ public abstract class BaseSubcommand {
 		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(false).build());
 	}
 
-	boolean execute(List<String> list) {
-		return false;
-	}
-
-	List<String> getCompletition(List<String> args) {
+	List<String> getCompletition(String[] arguments) {
+		List<String> args = Arrays.asList(arguments);
 		List<String> suggestions = new ArrayList<>();
 
 		String previousArgument = (args.size() - 1 >= 1) ? args.get(args.size() - 2) : "";
@@ -82,7 +80,7 @@ public abstract class BaseSubcommand {
 			try {
 				CommandLine result = PARSER.parse(this.options, args.toArray(new String[args.size()]));
 
-				int currentPositional = (int) result.getArgList().stream().filter(t -> !t.isBlank()).count() - 1;
+				int currentPositional = (int) result.getArgList().stream().filter(t -> !t.isBlank()).count();
 
 				return this.autocompleters.get(this.positionalOptions.get(currentPositional)).apply(currentArgument);
 
@@ -108,6 +106,10 @@ public abstract class BaseSubcommand {
 			}
 		}
 
+		return false;
+	}
+
+	boolean execute(String[] args) {
 		return false;
 	}
 

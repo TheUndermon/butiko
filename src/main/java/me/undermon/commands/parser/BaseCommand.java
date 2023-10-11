@@ -3,7 +3,6 @@ package me.undermon.commands.parser;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.bukkit.command.Command;
@@ -33,11 +32,11 @@ public abstract class BaseCommand implements TabExecutor {
 		String currentArgument = args[0];
 
 		if (this.subcommands.containsKey(currentArgument) && args.length > 1) {
-			return this.subcommands.get(currentArgument).getCompletition(skipFirstElement(args));
+			return this.subcommands.get(currentArgument).getCompletition(skipFirstElementOf(args));
 		}
 
 		if (this.defaultSubcommand != null) {
-			List<String> completition = this.defaultSubcommand.getCompletition(skipFirstElement(args));
+			List<String> completition = this.defaultSubcommand.getCompletition(skipFirstElementOf(args));
 			completition.addAll(this.subcommands.keySet());
 
 			return completition.stream().filter(arg -> arg.startsWith(currentArgument)).toList();
@@ -57,17 +56,17 @@ public abstract class BaseCommand implements TabExecutor {
 		String subcommand = (args.length > 0) ? args[0] : "";
 
 		if (this.subcommands.containsKey(subcommand)) {
-			return this.subcommands.get(subcommand).execute(skipFirstElement(args));
+			return this.subcommands.get(subcommand).execute(skipFirstElementOf(args));
 		}
 
 		if (this.defaultSubcommand != null) {
-			return this.defaultSubcommand.execute(skipFirstElement(args));
+			return this.defaultSubcommand.execute(skipFirstElementOf(args));
 		}
 
 		return false;
 	}
 
-	private static List<String> skipFirstElement(String[] args) {
-		return Stream.of(args).skip(1).collect(Collectors.toList());
+	private static String[] skipFirstElementOf(String[] args) {
+		return Stream.of(args).skip(1).toArray(String[]::new);
 	}
 }
