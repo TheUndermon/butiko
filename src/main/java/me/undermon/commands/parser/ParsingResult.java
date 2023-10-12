@@ -1,11 +1,12 @@
 package me.undermon.commands.parser;
 
-public record ParsingResult(ParsingResultType type, String parameter) {
-	enum ParsingResultType {
+import java.util.Optional;
+
+public final record ParsingResult(ParsingResultType type, Optional<String> parameter) {
+	public enum ParsingResultType {
 		SUCCESS,
 		PARAMETER_MISSING_ARGUMENT,
-		UNKNOWN_PARAMETER,
-		MISSING_REQUIRED_PARAMETER
+		UNKNOWN_PARAMETER
 	}
 
 	public boolean isSuccess() {
@@ -13,18 +14,14 @@ public record ParsingResult(ParsingResultType type, String parameter) {
 	}
 
 	static ParsingResult success(String parameter) {
-		return new ParsingResult(ParsingResultType.SUCCESS, parameter);
+		return new ParsingResult(ParsingResultType.SUCCESS, Optional.ofNullable(parameter));
 	}
 
 	static ParsingResult missingArgument(String parameter) {
-		return new ParsingResult(ParsingResultType.PARAMETER_MISSING_ARGUMENT, parameter);
+		return new ParsingResult(ParsingResultType.PARAMETER_MISSING_ARGUMENT, Optional.ofNullable(parameter));
 	}
 
 	static ParsingResult unknownParameter(String parameter) {
-		return new ParsingResult(ParsingResultType.UNKNOWN_PARAMETER, parameter);
-	}
-
-	static ParsingResult missingRequired(String parameter) {
-		return new ParsingResult(ParsingResultType.MISSING_REQUIRED_PARAMETER, parameter);
+		return new ParsingResult(ParsingResultType.UNKNOWN_PARAMETER, Optional.ofNullable(parameter));
 	}
 }

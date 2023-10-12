@@ -2,10 +2,8 @@ package me.undermon;
 
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
-import me.undermon.commands.ButikoCommand;
 import me.undermon.commands.ShopCommand;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
@@ -13,11 +11,7 @@ import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
 import me.undermon.shop.Shops;
 import me.undermon.text.Messages;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.milkbowl.vault.economy.Economy;
-import revxrsal.commands.bukkit.BukkitCommandHandler;
-import revxrsal.commands.process.ResponseHandler;
 
 public final class Butiko extends JavaPlugin {
 	private Configuration configuration;
@@ -33,20 +27,10 @@ public final class Butiko extends JavaPlugin {
 
 		registerListeners(shops, messages);
 
-		ButikoCommand butikoCommand = new ButikoCommand(messages);
+		ShopCommand butikoCommand = new ShopCommand(configuration, messages,shops);
 
-		this.getCommand("butiko").setExecutor(butikoCommand);
-		this.getCommand("butiko").setTabCompleter(butikoCommand);
-
-		/* 
-		BukkitCommandHandler commandHandler = BukkitCommandHandler.create(this);
-
-		commandHandler.registerResponseHandler(String.class, ResponseHandler::reply);
-		commandHandler.registerResponseHandler(Component.class, (component, actor, command) -> {
-			actor.reply(LegacyComponentSerializer.legacyAmpersand().serialize(component));
-		});
-
-		commandHandler.register(new ShopCommand(this.configuration, shops, messages)); */
+		this.getCommand("shop").setExecutor(butikoCommand);
+		this.getCommand("shop").setTabCompleter(butikoCommand);
 
 	}
 

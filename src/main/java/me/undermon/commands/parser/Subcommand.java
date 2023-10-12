@@ -5,18 +5,22 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
+import org.apache.commons.cli.MissingArgumentException;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
+import org.apache.commons.cli.UnrecognizedOptionException;
 import org.bukkit.command.CommandSender;
 
-public abstract class BaseSubcommand {
+import me.undermon.commands.parser.ParsingResult.ParsingResultType;
+
+public abstract class Subcommand {
 	private static final char VALUE_SEPARATOR = ' ';
 	private static final DefaultParser PARSER = new DefaultParser();
 	private String name;
@@ -24,22 +28,13 @@ public abstract class BaseSubcommand {
 	private List<String> positionalOptions = new ArrayList<>();
 	private Map<String, BiFunction<CommandSender, String, List<String>>> autocompleters = new HashMap<>();
 	private Map<String, Function<CommandSender, Boolean>> optionIsAvailable = new HashMap<>();
-	private Function<CommandSender, Boolean> subcommandAvailability = (sender -> true);
 
-	protected BaseSubcommand(String name) {
+	protected Subcommand(String name) {
 		this.name = name;
 	}
 
 	protected String getName() {
 		return this.name;
-	}
-
-	boolean isAvailable(CommandSender sender) {
-		return this.subcommandAvailability.apply(sender);
-	}
-
-	protected void setAvailability(Function<CommandSender, Boolean> isAvailable) {
-		this.subcommandAvailability = isAvailable;
 	}
 
 	protected void addPositional(String name, BiFunction<CommandSender, String, List<String>> autocompleter) {
@@ -51,25 +46,25 @@ public abstract class BaseSubcommand {
 		this.autocompleters.put(name, autocompleter);
 	}
 
-	protected void addFlag(String name, BiFunction<CommandSender, String, List<String>> autocompleter,
-		Function<CommandSender, Boolean> isFlagAvailable) {
+	protected void addNamed(String name, BiFunction<CommandSender, String, List<String>> autocompleter,
+		Function<CommandSender, Boolean> isParameterAvailable) {
 
 		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(true).build());
 		this.autocompleters.put(name, autocompleter);
-		this.optionIsAvailable.put(name, isFlagAvailable);
+		this.optionIsAvailable.put(name, isParameterAvailable);
 	}
 
-	protected void addFlag(String name, BiFunction<CommandSender, String, List<String>> autocompleter) {
-		this.addFlag(name, autocompleter, sender -> true);
+	protected void addNamed(String name, BiFunction<CommandSender, String, List<String>> autocompleter) {
+		this.addNamed(name, autocompleter, sender -> true);
 	}
 
-	protected void addSwitch(String name, Function<CommandSender, Boolean> isSwitchAvailable) {
+	protected void addFlag(String name, Function<CommandSender, Boolean> isSwitchAvailable) {
 		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(false).build());
 		this.optionIsAvailable.put(name, isSwitchAvailable);
 	}
 
-	protected void addSwitch(String name) {
-		this.addSwitch(name, sender -> true);
+	protected void addFlag(String name) {
+		this.addFlag(name, sender -> true);
 	}
 
 	List<String> getCompletition(CommandSender sender, String[] arguments) {
@@ -139,7 +134,59 @@ public abstract class BaseSubcommand {
 	}
 
 	boolean execute(CommandSender sender, String[] args) {
-		return this.onCommand(sender, null, null);
+		CommandLine parsed = null;
+		
+		Map<String, String> argsMap = new HashMap<>();
+		Map<String, Boolean> switchsMap = new HashMap<>();
+
+		this.options.getOptions().forEach(opt -> {
+			if (opt.hasArg()) {
+				argsMap.put(opt.getOpt(), null);
+			} else {
+				switchsMap.put(opt.getOpt(), false);
+			}
+		});
+
+		this.positionalOptions.forEach(opt -> {
+			argsMap.put(opt, null);
+		});
+		
+		ParsingResultType type = ParsingResultType.SUCCESS;
+		String option = null;
+
+		try {
+			parsed = PARSER.parse(options, args);
+		} catch (UnrecognizedOptionException e) {
+			type = ParsingResultType.UNKNOWN_PARAMETER;
+			option = e.getOption();
+
+		} catch (MissingArgumentException e) {
+			type = ParsingResultType.PARAMETER_MISSING_ARGUMENT;
+			option = e.getOption().getOpt();
+		} catch (ParseException e) {
+			// Print unexpected exceptions
+			e.printStackTrace();
+		}
+
+		
+		if (parsed != null) {
+			for (Option opt : parsed.getOptions()) {
+				if (opt.hasArg()) {
+					argsMap.put(opt.getOpt(), opt.getValue());
+				} else {
+					switchsMap.put(opt.getOpt(), parsed.hasOption(opt));
+				}
+			}
+
+			for (int i = 0; i < args.length; i++) {
+				for (String opt : parsed.getArgList()) {
+					
+				}
+			}
+			
+		}
+
+		return this.onCommand(sender, new Arguments(argsMap, List.of(), switchsMap), new ParsingResult(type, Optional.ofNullable(option)));
 	}
 
 	protected abstract boolean onCommand(CommandSender sender, Arguments arguments, ParsingResult parsingResult);

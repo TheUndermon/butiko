@@ -57,9 +57,9 @@ permissions :
     default: op
 
 commands:
-  butiko:
-    aliases: [b]
+  shop:
+    aliases: [butiko]
     description: "This is a command"
-    usage: "/command <arg>"
-    permission: butiko
+    usage: "/shop {create <options> | remove}"
+    permission: butiko.shop
     permission-message: "You do not have permission to use this command"
