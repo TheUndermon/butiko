@@ -134,11 +134,65 @@ public abstract class Subcommand {
 	}
 
 	boolean execute(CommandSender sender, String[] args) {
-		CommandLine parsed = null;
 		
 		Map<String, String> argsMap = new HashMap<>();
 		Map<String, Boolean> switchsMap = new HashMap<>();
+		List<String> leftover = new ArrayList<>();
 
+		ParsingResultType type = ParsingResultType.SUCCESS;
+		String causeParameter = null;
+
+		initializeWithKeys(argsMap, switchsMap);
+
+		try {
+			CommandLine parsed = PARSER.parse(options, args);
+
+			getNamedAndFlags(sender, argsMap, switchsMap, parsed);
+
+			getPositionals(argsMap, parsed);
+
+			leftover = parsed.getArgList().stream().skip(this.positionalOptions.size()).toList();
+
+		} catch (UnrecognizedOptionException e) {
+			type = ParsingResultType.UNKNOWN_PARAMETER;
+			causeParameter = e.getOption();
+
+		} catch (MissingArgumentException e) {
+			type = ParsingResultType.PARAMETER_MISSING_ARGUMENT;
+			causeParameter = e.getOption().getOpt();
+
+		} catch (ParseException e) {
+			// Print unexpected exceptions
+			e.printStackTrace();
+		}
+
+		return this.onCommand(sender, new Arguments(argsMap, leftover, switchsMap), new ParsingResult(type, Optional.ofNullable(causeParameter)));
+	}
+
+	private void getPositionals(Map<String, String> argsMap, CommandLine parsed) {
+		if (!this.positionalOptions.isEmpty()) {
+			List<String> argList = parsed.getArgList();
+
+			for (int i = 0; i < this.positionalOptions.size(); i++) {
+				if (argList.size() - 1 >= i) {		
+					argsMap.put(this.positionalOptions.get(i), argList.get(i));
+				}
+			}
+		}
+	}
+
+	private void getNamedAndFlags(CommandSender sender, Map<String, String> argsMap, Map<String, Boolean> switchsMap,
+			CommandLine parsed) {
+		for (Option opt : parsed.getOptions()) {
+			if (opt.hasArg() && this.optionIsAvailable.get(opt.getOpt()).apply(sender)) {
+				argsMap.put(opt.getOpt(), opt.getValue());
+			} else {
+				switchsMap.put(opt.getOpt(), parsed.hasOption(opt));
+			}
+		}
+	}
+
+	private void initializeWithKeys(Map<String, String> argsMap, Map<String, Boolean> switchsMap) {
 		this.options.getOptions().forEach(opt -> {
 			if (opt.hasArg()) {
 				argsMap.put(opt.getOpt(), null);
@@ -150,43 +204,6 @@ public abstract class Subcommand {
 		this.positionalOptions.forEach(opt -> {
 			argsMap.put(opt, null);
 		});
-		
-		ParsingResultType type = ParsingResultType.SUCCESS;
-		String option = null;
-
-		try {
-			parsed = PARSER.parse(options, args);
-		} catch (UnrecognizedOptionException e) {
-			type = ParsingResultType.UNKNOWN_PARAMETER;
-			option = e.getOption();
-
-		} catch (MissingArgumentException e) {
-			type = ParsingResultType.PARAMETER_MISSING_ARGUMENT;
-			option = e.getOption().getOpt();
-		} catch (ParseException e) {
-			// Print unexpected exceptions
-			e.printStackTrace();
-		}
-
-		
-		if (parsed != null) {
-			for (Option opt : parsed.getOptions()) {
-				if (opt.hasArg()) {
-					argsMap.put(opt.getOpt(), opt.getValue());
-				} else {
-					switchsMap.put(opt.getOpt(), parsed.hasOption(opt));
-				}
-			}
-
-			for (int i = 0; i < args.length; i++) {
-				for (String opt : parsed.getArgList()) {
-					
-				}
-			}
-			
-		}
-
-		return this.onCommand(sender, new Arguments(argsMap, List.of(), switchsMap), new ParsingResult(type, Optional.ofNullable(option)));
 	}
 
 	protected abstract boolean onCommand(CommandSender sender, Arguments arguments, ParsingResult parsingResult);

@@ -21,15 +21,8 @@ final class Reload extends Subcommand {
 
 	@Override
 	protected boolean onCommand(CommandSender sender, Arguments arguments, ParsingResult parsingResult) {
-		if (sender.hasPermission("butiko.reload")) {
-			this.configuration.reload();
-			this.messages.reload();
-
-			
-		} else {
-
-
-		}
+		this.configuration.reload();
+		this.messages.reload();
 
 		return true;
 	}

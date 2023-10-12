@@ -8,6 +8,7 @@ import java.util.Optional;
 public final class Arguments {
 	private Map<String, String> args;
 	private Map<String,Boolean> flags;
+	private List<String> leftover;
 
 	public Arguments(Map<String, String> arguments, List<String> leftover, Map<String, Boolean> flags) {
 		if (flags.values().contains(null)) {
@@ -16,6 +17,7 @@ public final class Arguments {
 
 		this.args = arguments;
 		this.flags = flags;
+		this.leftover = leftover;
 	}
 
 	public Optional<String> get(String name) {
@@ -40,5 +42,10 @@ public final class Arguments {
 
 	public List<String> getLeftover() {
 		return List.of();
+	}
+
+	@Override
+	public String toString() {
+		return "Arguments [args=" + args + ", flags=" + flags + ", leftover=" + leftover + "]";
 	}
 }

@@ -25,6 +25,7 @@ public class ShopCommand extends Command {
 		this.addSubcommand(new Create(this.messages, this.shops), Player.class::isInstance);
 		this.addSubcommand(new Remove(this.messages, this.shops), Player.class::isInstance);
 		this.addSubcommand(new Reload(this.configuration, messages), sender -> sender.hasPermission("butiko.reload"));
+		this.addSubcommand(new Test());
 
 		this.onFailure((sender, u) -> {
 			sender.sendMessage(Component.text("!!!"));
