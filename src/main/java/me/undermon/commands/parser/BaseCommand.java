@@ -32,11 +32,11 @@ public abstract class BaseCommand implements TabExecutor {
 		String currentArgument = args[0];
 
 		if (this.subcommands.containsKey(currentArgument) && args.length > 1) {
-			return this.subcommands.get(currentArgument).getCompletition(skipFirstElementOf(args));
+			return this.subcommands.get(currentArgument).getCompletition(sender, skipFirstElementOf(args));
 		}
 
 		if (this.defaultSubcommand != null) {
-			List<String> completition = this.defaultSubcommand.getCompletition(skipFirstElementOf(args));
+			List<String> completition = this.defaultSubcommand.getCompletition(sender, skipFirstElementOf(args));
 			completition.addAll(this.subcommands.keySet());
 
 			return completition.stream().filter(arg -> arg.startsWith(currentArgument)).toList();
