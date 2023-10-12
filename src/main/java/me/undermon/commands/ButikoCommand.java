@@ -10,7 +10,7 @@ public class ButikoCommand extends BaseCommand {
 	public ButikoCommand(Messages messages) {
 		this.messages = messages;
 
-		this.addSubcommand(new ReloadSubcommand());
+		this.setDefaultSubcommand(new ReloadSubcommand());
 		this.addSubcommand(new CreateSubcommand());
 	}
 }

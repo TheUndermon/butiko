@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
@@ -88,7 +89,7 @@ public abstract class BaseSubcommand {
 		}
 
 		if (hasInvalidFlags(args)) {
-			return List.of();
+			return new ArrayList<>();
 		}
 
 		suggestions.addAll(this.options.getOptions().stream().
@@ -97,7 +98,8 @@ public abstract class BaseSubcommand {
 			toList());
 		suggestions.removeAll(args);			
 
-		return suggestions.stream().filter(t -> t.startsWith(currentArgument)).toList();
+		suggestions.removeIf(arg -> !arg.startsWith(currentArgument));
+		return suggestions;
 	}
 
 	private List<String> getPositionalCompletitions(CommandSender sender, List<String> args) {

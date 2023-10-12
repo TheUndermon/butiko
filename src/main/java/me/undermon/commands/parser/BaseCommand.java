@@ -56,13 +56,11 @@ public abstract class BaseCommand implements TabExecutor {
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		String subcommand = (args.length > 0) ? args[0] : "";
 
-		boolean isAvailableToSender = this.subcommands.get(subcommand).isAvailable(sender);
-
-		if (this.subcommands.containsKey(subcommand) && isAvailableToSender) {
+		if (this.subcommands.containsKey(subcommand) && this.subcommands.get(subcommand).isAvailable(sender)) {
 			return this.subcommands.get(subcommand).execute(sender, skipFirstElementOf(args));
 		}
 
-		if (this.defaultSubcommand != null && isAvailableToSender) {
+		if (this.defaultSubcommand != null && this.defaultSubcommand.isAvailable(sender)) {
 			return this.defaultSubcommand.execute(sender, skipFirstElementOf(args));
 		}
 
