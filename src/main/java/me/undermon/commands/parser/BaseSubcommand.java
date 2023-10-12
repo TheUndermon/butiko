@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
@@ -21,7 +22,8 @@ public abstract class BaseSubcommand {
 	private Options options = new Options();
 	private List<String> positionalOptions = new ArrayList<>();
 	private Map<String, BiFunction<CommandSender, String, List<String>>> autocompleters = new HashMap<>();
-	private Map<String, String> permissions = new HashMap<>();
+	private Map<String, Function<CommandSender, Boolean>> optionIsAvailable = new HashMap<>();
+	private Function<CommandSender, Boolean> subcommandAvailability = (sender -> true);
 
 	protected BaseSubcommand(String name) {
 		this.name = name;
@@ -31,38 +33,42 @@ public abstract class BaseSubcommand {
 		return this.name;
 	}
 
+	boolean isAvailable(CommandSender sender) {
+		return this.subcommandAvailability.apply(sender);
+	}
+
+	protected void setAvailability(Function<CommandSender, Boolean> isAvailable) {
+		this.subcommandAvailability = isAvailable;
+	}
+
 	protected void addPositional(String name, BiFunction<CommandSender, String, List<String>> autocompleter) {
 		if (this.positionalOptions.contains(name)) {
-			throw new IllegalArgumentException();
+			throw new IllegalArgumentException("Duplicated parameter name: " + name);
 		}
 
 		this.positionalOptions.add(name);
 		this.autocompleters.put(name, autocompleter);
 	}
 
-	protected void addFlag(String name, boolean isRequired, BiFunction<CommandSender, String, List<String>> autocompleter) {
-		this.options.addOption(Option.builder(name).required(isRequired).valueSeparator(VALUE_SEPARATOR).hasArg(true).build());
+	protected void addFlag(String name, BiFunction<CommandSender, String, List<String>> autocompleter,
+		Function<CommandSender, Boolean> isFlagAvailable) {
+
+		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(true).build());
 		this.autocompleters.put(name, autocompleter);
+		this.optionIsAvailable.put(name, isFlagAvailable);
 	}
 
-	protected void addFlag(String name, boolean isRequired, BiFunction<CommandSender, String, List<String>> autocompleter, String permission) {
-		this.addFlag(name, isRequired, autocompleter);
-		this.permissions.put(name, permission);
+	protected void addFlag(String name, BiFunction<CommandSender, String, List<String>> autocompleter) {
+		this.addFlag(name, autocompleter, sender -> true);
+	}
+
+	protected void addSwitch(String name, Function<CommandSender, Boolean> isSwitchAvailable) {
+		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(false).build());
+		this.optionIsAvailable.put(name, isSwitchAvailable);
 	}
 
 	protected void addSwitch(String name) {
-		this.options.addOption(Option.builder(name).valueSeparator(VALUE_SEPARATOR).hasArg(false).build());
-	}
-
-	protected void addSwitch(String name, String permission) {
-		this.addSwitch(name);
-		this.permissions.put(name, permission);
-	}
-
-	private boolean hasPermission(CommandSender sender, String option) {
-		String optionPermission = this.permissions.get(option);
-
-		return optionPermission == null || sender.hasPermission(optionPermission);
+		this.addSwitch(name, sender -> true);
 	}
 
 	List<String> getCompletition(CommandSender sender, String[] arguments) {
@@ -73,7 +79,7 @@ public abstract class BaseSubcommand {
 		boolean previousArgIsFlag = this.options.hasOption(previousArgument) && this.options.getOption(previousArgument).hasArg();
 		String currentArgument = (args.size() - 1 >= 0) ? args.get(args.size() - 1) : "";
 
-		if (previousArgIsFlag && hasPermission(sender, previousArgument)) {
+		if (previousArgIsFlag && this.optionIsAvailable.get(previousArgument).apply(sender)) {
 
 			return this.autocompleters.get(previousArgument).apply(sender, currentArgument);
 		} else {
@@ -86,7 +92,7 @@ public abstract class BaseSubcommand {
 		}
 
 		suggestions.addAll(this.options.getOptions().stream().
-			filter(option -> hasPermission(sender, option.getOpt())).
+			filter(option -> this.optionIsAvailable.get(option.getOpt()).apply(sender)).
 			map(option -> "-" + option.getOpt()).
 			toList());
 		suggestions.removeAll(args);			
@@ -130,10 +136,10 @@ public abstract class BaseSubcommand {
 		return false;
 	}
 
-	boolean execute(String[] args) {
-		return false;
+	boolean execute(CommandSender sender, String[] args) {
+		return this.onCommand(sender, null, null);
 	}
 
-	protected abstract boolean onCommand(ParsingResult parsingResult);
+	protected abstract boolean onCommand(CommandSender sender, Arguments arguments, ParsingResult parsingResult);
 
 }

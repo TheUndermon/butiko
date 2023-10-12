@@ -46,6 +46,7 @@ public abstract class BaseCommand implements TabExecutor {
 			return List.of();
 		} else {
 			return this.subcommands.keySet().stream().
+				filter(arg -> this.subcommands.get(arg).isAvailable(sender)).
 				filter(arg -> arg.toLowerCase().startsWith(currentArgument)).
 				toList();
 		}
@@ -55,12 +56,14 @@ public abstract class BaseCommand implements TabExecutor {
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		String subcommand = (args.length > 0) ? args[0] : "";
 
-		if (this.subcommands.containsKey(subcommand)) {
-			return this.subcommands.get(subcommand).execute(skipFirstElementOf(args));
+		boolean isAvailableToSender = this.subcommands.get(subcommand).isAvailable(sender);
+
+		if (this.subcommands.containsKey(subcommand) && isAvailableToSender) {
+			return this.subcommands.get(subcommand).execute(sender, skipFirstElementOf(args));
 		}
 
-		if (this.defaultSubcommand != null) {
-			return this.defaultSubcommand.execute(skipFirstElementOf(args));
+		if (this.defaultSubcommand != null && isAvailableToSender) {
+			return this.defaultSubcommand.execute(sender, skipFirstElementOf(args));
 		}
 
 		return false;
