@@ -3,9 +3,9 @@ package me.undermon.commands;
 import org.bukkit.command.CommandSender;
 
 import me.undermon.Configuration;
-import me.undermon.commands.parser.Arguments;
-import me.undermon.commands.parser.ParsingResult;
-import me.undermon.commands.parser.Subcommand;
+import me.undermon.komandilo.Arguments;
+import me.undermon.komandilo.ParsingResult;
+import me.undermon.komandilo.Subcommand;
 import me.undermon.text.Messages;
 
 final class Reload extends Subcommand {

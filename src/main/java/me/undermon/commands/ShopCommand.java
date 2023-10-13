@@ -3,14 +3,14 @@ package me.undermon.commands;
 import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
-import me.undermon.commands.parser.Command;
+import me.undermon.komandilo.Command;
 import me.undermon.shop.Shops;
 import me.undermon.text.Messages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 
-public class ShopCommand extends Command {
+public final class ShopCommand extends Command {
 	static final MiniMessage MINI_MESSAGE = MiniMessage.builder().tags(StandardTags.defaults()).build();
 
 	private Messages messages;

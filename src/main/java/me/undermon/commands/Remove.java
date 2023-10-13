@@ -5,9 +5,9 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
-import me.undermon.commands.parser.Arguments;
-import me.undermon.commands.parser.Subcommand;
-import me.undermon.commands.parser.ParsingResult;
+import me.undermon.komandilo.Arguments;
+import me.undermon.komandilo.ParsingResult;
+import me.undermon.komandilo.Subcommand;
 import me.undermon.shop.Shops;
 import me.undermon.shop.Shops.ShopResponse;
 import me.undermon.text.Messages;
