@@ -4,7 +4,8 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.slf4j.Logger;
 
-import me.undermon.commands.ShopCommand;
+import me.undermon.commands.ShopHandler;
+import me.undermon.komandilo.Handler;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
 import me.undermon.listeners.ShopFrameDestroyed;
@@ -27,11 +28,11 @@ public final class Butiko extends JavaPlugin {
 
 		registerListeners(shops, messages);
 
-		ShopCommand butikoCommand = new ShopCommand(configuration, messages,shops);
+		Handler shopCommand = new ShopHandler(configuration, messages, shops, economy);
 
-		this.getCommand("shop").setExecutor(butikoCommand);
-		this.getCommand("shop").setTabCompleter(butikoCommand);
 
+		this.getCommand("shop").setExecutor(shopCommand);
+		this.getCommand("shop").setTabCompleter(shopCommand);
 	}
 
 	private void registerListeners(Shops shops, Messages messages) {
