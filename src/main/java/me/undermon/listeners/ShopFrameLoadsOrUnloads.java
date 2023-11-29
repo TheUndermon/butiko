@@ -12,32 +12,33 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 
 import me.undermon.shop.Shop;
-import me.undermon.shop.Shops;
+import me.undermon.shop.ShopHandler;
 
-public final class ShopFrameLoadsOrUnloads implements  Listener{
-	private Shops shops;
+public final class ShopFrameLoadsOrUnloads implements Listener {
 
-	public ShopFrameLoadsOrUnloads(Shops shops) {
-		this.shops = shops;
+	private ShopHandler shopHandler;
+
+	public ShopFrameLoadsOrUnloads(ShopHandler shopHandler) {
+		this.shopHandler = shopHandler;
 	}
 
 	@EventHandler(ignoreCancelled = true)
-	public void start(EntitiesLoadEvent event) {
-		applyToShops(event.getEntities(), shops::initialize);
+	public void startParticlesOnLoad(EntitiesLoadEvent event) {
+		applyToShops(event.getEntities(), Shop::startParticles);	
 	}
 
 	@EventHandler(ignoreCancelled = true)
-	public void stop(EntitiesUnloadEvent event) {
-		applyToShops(event.getEntities(), shops::deinitialize);
+	public void stopParticlesOnUnload(EntitiesUnloadEvent event) {
+		applyToShops(event.getEntities(), Shop::stopParticles);
 	}
 
 	private void applyToShops(List<Entity> entities, Consumer<Shop> action) {
-			entities.stream().
-				filter(ItemFrame.class::isInstance).
-				map(ItemFrame.class::cast).
-				map(shops::getAt).
-				filter(Optional::isPresent).
-				map(Optional::get).
-				forEach(action::accept);
-		}
+		entities.stream().
+			filter(ItemFrame.class::isInstance).
+			map(ItemFrame.class::cast).
+			map(itemframe -> this.shopHandler.getShop(itemframe)).
+			filter(Optional::isPresent).
+			map(Optional::get).
+			forEach(action::accept);
+	}
 }

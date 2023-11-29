@@ -8,29 +8,27 @@ import org.bukkit.event.Listener;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent.ItemFrameChangeAction;
 import me.undermon.Configuration;
+import me.undermon.Messages;
+import me.undermon.TagResolvers;
 import me.undermon.shop.Shop;
-import me.undermon.shop.Shop.TransactionResponse;
-import me.undermon.shop.Shops;
-import me.undermon.shop.exceptions.ShopInvalidStateException;
-import me.undermon.text.ButikoTagResolvers;
-import me.undermon.text.Messages;
-import me.undermon.text.Messages.Message;
+import me.undermon.shop.Shop.Transaction;
+import me.undermon.shop.exceptions.IllegalStorageException;
+import me.undermon.shop.ShopHandler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import net.milkbowl.vault.economy.Economy;
 
 public class PlayerTransacation implements Listener {
 	private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 	private Configuration configuration;
 	private Economy economy;
-	private Shops shops;
 	private Messages messages;
+	private ShopHandler shopHandler;
 
-	public PlayerTransacation(Configuration configuration, Economy economy, Shops shops, Messages messages) {
+	public PlayerTransacation(ShopHandler shopHandler, Configuration configuration, Economy economy, Messages messages) {
+		this.shopHandler = shopHandler;
 		this.configuration = configuration;
 		this.economy = economy;
-		this.shops = shops;
 		this.messages = messages;
 	}
 
@@ -39,7 +37,7 @@ public class PlayerTransacation implements Listener {
 		Player client = event.getPlayer();
 
 		if (client.isSneaking()) {
-			shops.getAt(event.getItemFrame()).ifPresent(shop -> {
+			this.shopHandler.getShop(event.getItemFrame()).ifPresent(shop -> {
 				event.setCancelled(true);
 
 				try {
@@ -48,14 +46,14 @@ public class PlayerTransacation implements Listener {
 					} else {
 						this.onRightClick(shop, client, this.configuration.isButtonsReversed());
 					}
-				} catch (ShopInvalidStateException e) {
-					client.sendMessage(MINI_MESSAGE.deserialize(this.messages.get(Message.TRANSACTION_INVALID_SHOP, client.locale()), StandardTags.defaults()));
+				} catch (IllegalStorageException e) {
+					this.shopHandler.remove(shop);
 				}
 			});
 		}
 	}
 
-	private void onLeftClick(Shop shop, Player client, boolean isReversed) throws ShopInvalidStateException {
+	private void onLeftClick(Shop shop, Player client, boolean isReversed) throws IllegalStorageException {
 		if (!isReversed) {
 			this.sell(shop, client);
 		} else {
@@ -63,7 +61,7 @@ public class PlayerTransacation implements Listener {
 		}
 	}
 
-	private void onRightClick(Shop shop, Player client, boolean isReversed) throws ShopInvalidStateException {
+	private void onRightClick(Shop shop, Player client, boolean isReversed) throws IllegalStorageException {
 		if (!isReversed) {
 			this.buy(shop, client);
 		} else {
@@ -71,27 +69,27 @@ public class PlayerTransacation implements Listener {
 		}
 	}
 
-	private void sell(Shop shop, OfflinePlayer client) throws ShopInvalidStateException {
+	private void sell(Shop shop, OfflinePlayer client) throws IllegalStorageException {
 		Player player = client.getPlayer();
 
-		TransactionResponse response = shop.sell(player, economy);
+		Transaction response = shop.sell(player, economy);
 
 		Component message = parse(shop, this.messages.get(response, player.locale()));
 
 		player.sendMessage(message);
 	}
 
-	private void buy(Shop shop, OfflinePlayer client) throws ShopInvalidStateException {
+	private void buy(Shop shop, OfflinePlayer client) throws IllegalStorageException {
 		Player player = client.getPlayer();
 
-		TransactionResponse response = shop.buy(player, economy);
+		Transaction response = shop.buy(player, economy);
 
 		Component message = parse(shop, this.messages.get(response, player.locale()));
 
 		player.sendMessage(message);
 	}
 
-	private Component parse(Shop shop, String input) throws ShopInvalidStateException {
-		return MINI_MESSAGE.deserialize(input, ButikoTagResolvers.shop(shop, this.economy));
+	private Component parse(Shop shop, String input) {
+		return MINI_MESSAGE.deserialize(input, TagResolvers.shop(shop, this.economy));
 	}
 }

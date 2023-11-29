@@ -5,19 +5,19 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.hanging.HangingBreakEvent;
 
-import me.undermon.shop.Shops;
+import me.undermon.shop.ShopHandler;
 
 public class ShopFrameDestroyed implements Listener {
-	private Shops shops;
+	private ShopHandler shopHandler;
 
-	public ShopFrameDestroyed(Shops shops) {
-		this.shops = shops;
+	public ShopFrameDestroyed(ShopHandler shopHandler) {
+		this.shopHandler = shopHandler;
 	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void removeOnFrameBreak(HangingBreakEvent event) {
 		if (event.getEntity() instanceof ItemFrame itemFrame) {
-			shops.getAt(itemFrame).ifPresent(shop -> shops.removeAt(itemFrame));
+			this.shopHandler.getShop(itemFrame).ifPresent(this.shopHandler::remove);
 		}
 	}
 }

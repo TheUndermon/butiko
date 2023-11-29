@@ -6,10 +6,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
+import me.undermon.Messages;
+import me.undermon.Messages.Message;
 import me.undermon.komandilo.Inputs;
 import me.undermon.komandilo.Command;
-import me.undermon.text.Messages;
-import me.undermon.text.Messages.Message;
 
 final class ShopReload extends Command {
 
@@ -23,17 +23,15 @@ final class ShopReload extends Command {
 	}
 
 	@Override
-	protected boolean onCommand(CommandSender sender, Inputs arguments) {
+	protected void onCommand(CommandSender sender, Inputs arguments) {
 		this.configuration.reload();
 		this.messages.reload();
 
 		if (sender instanceof Player player) {
-			sender.sendMessage(ShopHandler.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_RELOADED, player.locale())));
+			sender.sendMessage(ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_RELOADED, player.locale())));
 		} else {
-			sender.sendMessage(ShopHandler.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_RELOADED, Locale.getDefault())));
+			sender.sendMessage(ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_RELOADED, Locale.getDefault())));
 		}
-
-		return true;
 	}
 	
 }

@@ -1,4 +1,4 @@
-package me.undermon.text;
+package me.undermon;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -13,8 +13,7 @@ import java.util.ResourceBundle;
 import org.bukkit.plugin.Plugin;
 import org.slf4j.Logger;
 
-import me.undermon.shop.Shop.TransactionResponse;
-import me.undermon.shop.Shops.ShopResponse;
+import me.undermon.shop.Shop.Transaction;
 
 public final class Messages {
 	private static final String BASE_NAME = "messages";
@@ -35,6 +34,10 @@ public final class Messages {
 		COMMAND_MUST_LOOK_AT_ITEMFRAME,
 		COMMAND_NO_PERMISSION,
 		COMMAND_NO_SHOPS_AVAILABLE,
+		COMMAND_USAGE,
+		COMMAND_NOT_OWNER,
+		COMMAND_RELOADED,
+		COMMAND_MUST_BUY_OR_SELL,
 		TRANSACTION_BOUGHT_SUCCESFULLY,
 		TRANSACTION_SOLD_SUCCESFULLY,
 		TRANSACTION_BUY_ONLY,
@@ -114,36 +117,22 @@ public final class Messages {
 		}
 	}
 
-	public String get(TransactionResponse response, Locale locale) {
+	public String get(Transaction response, Locale locale) {
 		Message entry = switch (response) {
 			case SOLD_SUCCESFULLY -> Message.TRANSACTION_SOLD_SUCCESFULLY;
 			case BOUGHT_SUCCESFULLY -> Message.TRANSACTION_BOUGHT_SUCCESFULLY;
 			case BUY_ONLY -> Message.TRANSACTION_BUY_ONLY;
 			case SELL_ONLY -> Message.TRANSACTION_SELL_ONLY;
-			case CLIENT_NO_FUNDS -> Message.TRANSACTION_CLIENT_NO_FUNDS;
-			case CLIENT_NO_SPACE -> Message.TRANSACTION_CLIENT_NO_SPACE;
-			case NO_STOCK -> Message.TRANSACTION_NO_STOCK;
-			case SHOP_NO_FUNDS -> Message.TRANSACTION_SHOP_NO_FUNDS;
-			case SHOP_NO_SPACE -> Message.TRANSACTION_SHOP_NO_SPACE;
-			case CLIENT_NO_ITEM -> Message.TRANSACTION_CLIENT_NO_ITEM;
+			case CLIENT_INSUFFICIENT_FUNDS -> Message.TRANSACTION_CLIENT_NO_FUNDS;
+			case CLIENT_INSUFFICIENT_SPACE -> Message.TRANSACTION_CLIENT_NO_SPACE;
+			case SHOP_INSUFFICIENT_STOCK -> Message.TRANSACTION_NO_STOCK;
+			case SHOP_INSUFFICIENT_FUNDS -> Message.TRANSACTION_SHOP_NO_FUNDS;
+			case SHOP_INSUFFICIENT_SPACE -> Message.TRANSACTION_SHOP_NO_SPACE;
+			case CLIENT_INSUFFICIENT_ITEMS -> Message.TRANSACTION_CLIENT_NO_ITEM;
 			case UNKNOWN_FAILURE -> Message.TRANSACTION_UNKNOWN_FAILURE;
 		};
 		
 		return this.get(entry, locale);
 	}
 
-	public String get(ShopResponse response, Locale locale) {
-		Message entry = switch (response) {
-			case SHOP_CREATED -> Message.COMMAND_SHOP_CREATED;
-			case ALREADY_A_SHOP -> Message.COMMAND_ALREADY_EXISTS;
-			case EMPTY_ITEMFRAME -> Message.COMMAND_EMPTY_ITEMFRAME;
-			case INVALID_AMOUNT -> Message.COMMAND_INVALID_AMOUNT;
-			case INVALID_BLOCK -> Message.COMMAND_INVALID_CONTAINER;
-			case INVALID_PRICE -> Message.COMMAND_INVALID_PRICE;
-			case NOT_A_SHOP -> Message.COMMAND_SHOP_NOT_FOUND;
-			case SHOP_REMOVED -> Message.COMMAND_SHOP_REMOVED;
-		};
-		
-		return this.get(entry, locale);
-	}
 }

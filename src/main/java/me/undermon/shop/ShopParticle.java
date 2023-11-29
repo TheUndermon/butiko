@@ -1,6 +1,9 @@
 package me.undermon.shop;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -11,15 +14,17 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-public class ShopParticle extends BukkitRunnable {
+final class ShopParticle extends BukkitRunnable {
 	private static final Random RANDOM = new Random();
+	private static final Map<UUID, Integer> ACTIVE_PARTICLES = new HashMap<>();
+
 	private Location particleLocation;
 	private double spreadZ;
 	private double spreadY;
 	private double spreadX;
 	private World world;
 
-	public ShopParticle(ItemFrame itemframe) {
+	private ShopParticle(ItemFrame itemframe) {
 		Location location = itemframe.getLocation();
 		world = location.getWorld();
 		BlockFace facing = itemframe.getFacing();
@@ -45,10 +50,18 @@ public class ShopParticle extends BukkitRunnable {
 	}
 
 	public static int start(ItemFrame itemFrame, Plugin plugin) {
-		return new ShopParticle(itemFrame).runTaskTimer(plugin, RANDOM.nextInt(0, 21), 20).getTaskId();
+		int taskId = new ShopParticle(itemFrame).runTaskTimer(plugin, RANDOM.nextInt(0, 21), 20).getTaskId();
+		
+		ACTIVE_PARTICLES.put(itemFrame.getUniqueId(), taskId);
+
+		return taskId;
 	}
 
-	public static void stop(int id) {
-		Bukkit.getScheduler().cancelTask(id);
+	public static void stop(ItemFrame itemframe) {
+		if (ACTIVE_PARTICLES.containsKey(itemframe.getUniqueId())) {
+			Bukkit.getScheduler().cancelTask(ACTIVE_PARTICLES.get(itemframe.getUniqueId()));
+
+			ACTIVE_PARTICLES.remove(itemframe.getUniqueId());
+		}
 	}
 }

@@ -4,47 +4,41 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.slf4j.Logger;
 
-import me.undermon.commands.ShopHandler;
-import me.undermon.komandilo.Handler;
+import me.undermon.commands.ShopTabExecutor;
+import me.undermon.komandilo.CommandTabExecutor;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
 import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
-import me.undermon.shop.Shops;
-import me.undermon.text.Messages;
+import me.undermon.shop.ShopHandler;
 import net.milkbowl.vault.economy.Economy;
 
 public final class Butiko extends JavaPlugin {
 	private Configuration configuration;
 	private Economy economy;
-	
+	private ShopHandler shopHandler = new ShopHandler(this);
+
 	@Override
 	public void onEnable() {
 		Logger logger = this.getSLF4JLogger();
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
 		Messages messages = new Messages(this, logger);
-		Shops shops = new Shops(this);
 
-		registerListeners(shops, messages);
+		registerListeners(messages);
 
-		Handler shopCommand = new ShopHandler(configuration, messages, shops, economy);
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy);
 
 
 		this.getCommand("shop").setExecutor(shopCommand);
 		this.getCommand("shop").setTabCompleter(shopCommand);
 	}
 
-	private void registerListeners(Shops shops, Messages messages) {
-		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.configuration, this.economy, shops, messages), this);
-		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(shops), this);
-		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(shops), this);
-		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.configuration, this.economy, shops, messages), this);
-	}
-
-	@Override
-	public void onDisable() {
-
+	private void registerListeners(Messages messages) {
+		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.shopHandler, this.configuration, this.economy, messages), this);
+		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(this.shopHandler), this);
+		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(this.shopHandler), this);
+		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.configuration, this.economy, messages), this);
 	}
 
 	public Economy getEconomy() {

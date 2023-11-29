@@ -1,4 +1,4 @@
-package me.undermon.text;
+package me.undermon;
 
 import java.util.List;
 import java.util.Locale;
@@ -12,7 +12,6 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import me.undermon.shop.Shop;
-import me.undermon.shop.exceptions.ShopInvalidStateException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -22,11 +21,11 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.milkbowl.vault.economy.Economy;
 
-public final class ButikoTagResolvers {
+public final class TagResolvers {
 	
 	private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 
-	private ButikoTagResolvers() {}
+	private TagResolvers() {}
 
 	private enum PREDICATES {
 		BUYS_SELLS,
@@ -40,9 +39,8 @@ public final class ButikoTagResolvers {
 		NOT_ADMIN
 	}
 
-	public static TagResolver shop(Shop shop, Economy economy) throws ShopInvalidStateException {
-		return TagResolver.resolver(owner(shop.owner()), product(shop.product()), amount(shop.amount()), stock(shop.stock(),
-			shop.amount()), buyPrice(economy.format(shop.buyPrice())), sellPrice(economy.format(shop.sellPrice())));
+	public static TagResolver shop(Shop shop, Economy economy) {
+		return TagResolver.resolver(owner(shop.owner()), product(shop.product()), amount(shop.product().getAmount()), stock(shop.stock()), buyPrice(economy.format(shop.buyPrice())), sellPrice(economy.format(shop.sellPrice())));
 	}
 
 	private static TagResolver owner(OfflinePlayer owner) {
@@ -57,9 +55,9 @@ public final class ButikoTagResolvers {
 		return Placeholder.component("amount", Component.text(amount));
 	}
 
-	private static TagResolver stock(int stock, int amount) {
+	private static TagResolver stock(int stock) {
 		return Placeholder.component("stock", 
-				Component.text((stock < Integer.MAX_VALUE) ? String.valueOf(stock / amount) : "∞"));
+				Component.text((stock < Integer.MAX_VALUE) ? String.valueOf(stock) : "∞"));
 	}
 
 	private static TagResolver buyPrice(String price) {
@@ -78,7 +76,7 @@ public final class ButikoTagResolvers {
 		});
 	}
 
-	public static TagResolver predicate(Shop shop) throws ShopInvalidStateException {
+	public static TagResolver predicate(Shop shop) {
 		boolean buys = shop.buyPrice() > 0;
 		boolean sells = shop.sellPrice() > 0;
 		boolean hasStock = shop.stock() > 0;

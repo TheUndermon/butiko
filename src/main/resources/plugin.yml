@@ -58,6 +58,16 @@ permissions :
 
 commands:
   shop:
+    description: "This is a command"
+    usage: "/shop {create <options> | remove}"
+    permission: butiko.shop
+    permission-message: "You do not have permission to use this command"
+  servershop:
+    description: "This is a command"
+    usage: "/shop {create <options> | remove}"
+    permission: butiko.adminshop
+    permission-message: "You do not have permission to use this command"
+  butiko:
     aliases: [butiko]
     description: "This is a command"
     usage: "/shop {create <options> | remove}"

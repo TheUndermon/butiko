@@ -1,25 +1,58 @@
 package me.undermon.shop;
 
+import java.util.Objects;
+import java.util.stream.Stream;
+
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
-import me.undermon.shop.exceptions.ShopInvalidStateException;
+import me.undermon.shop.exceptions.IllegalStorageException;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.milkbowl.vault.economy.Economy;
 
-public interface Shop {
+public abstract class Shop {
 
-	public enum TransactionResponse {
+	private static final Sound SELL_SOUND =
+		Sound.sound(Key.key("entity.item_frame.add_item"), Sound.Source.NEUTRAL, 1F, 1F);
+	private static final Sound BUY_SOUND =
+		Sound.sound(Key.key("entity.item_frame.remove_item"), Sound.Source.NEUTRAL, 1F, 1F);
+
+	protected final ItemFrame itemFrame;
+	protected final Double buyPrice;
+	protected final Double sellPrice;
+	protected final OfflinePlayer owner;
+	protected final ItemStack product;
+	protected final boolean isServerOwned;
+	private final Plugin plugin;
+
+	protected Shop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice, boolean isServerOwned) {
+		this.itemFrame = Objects.requireNonNull(itemFrame);
+
+		this.plugin = plugin;
+		this.owner = owner;
+		this.product = product;
+		this.buyPrice = buyPrice;
+		this.sellPrice = sellPrice;
+		this.isServerOwned = isServerOwned;
+	}
+
+	public enum Transaction {
 		SOLD_SUCCESFULLY,
 		BOUGHT_SUCCESFULLY,
 		BUY_ONLY,
 		SELL_ONLY,
-		NO_STOCK,
-		SHOP_NO_FUNDS,
-		SHOP_NO_SPACE,
-		CLIENT_NO_FUNDS,
-		CLIENT_NO_SPACE,
-		CLIENT_NO_ITEM,
+		SHOP_INSUFFICIENT_STOCK,
+		SHOP_INSUFFICIENT_FUNDS,
+		SHOP_INSUFFICIENT_SPACE,
+		CLIENT_INSUFFICIENT_FUNDS,
+		CLIENT_INSUFFICIENT_SPACE,
+		CLIENT_INSUFFICIENT_ITEMS,
 		UNKNOWN_FAILURE;
 
 		public boolean isSuccess() {
@@ -27,21 +60,128 @@ public interface Shop {
 		}
 	}
 
-	public TransactionResponse buy(Player client, Economy economy) throws ShopInvalidStateException;
+	ItemFrame getItemFrame() {
+		return itemFrame;
+	}
 
-	public TransactionResponse sell(Player client, Economy economy) throws ShopInvalidStateException;
+	public boolean isServerOwned() {
+		return this.isServerOwned;
+	}
 
-	public double buyPrice() throws ShopInvalidStateException;
+	protected abstract boolean hasValidHoldingBlock();
 
-	public double sellPrice() throws ShopInvalidStateException;
+	protected abstract Transaction onBuy(Player client, Economy economy);
 
-	public int amount() throws ShopInvalidStateException;
+	protected abstract Transaction onSell(Player client, Economy economy);
 
-	public int stock() throws ShopInvalidStateException;
+	protected abstract int onStock();
 
-	public boolean isAdmin() throws ShopInvalidStateException;
+	public boolean isValid() {
+		return (
+			this.itemFrame.isValid() &&
+			this.itemFrame.getItem().getType() != Material.AIR &&
+			this.hasValidHoldingBlock()
+		);
+	}
 
-	public OfflinePlayer owner() throws ShopInvalidStateException;
+	public final int stock() {
+		if (this.isValid()) {
+			return this.onStock();
+		} else {
+			return 0;
+		}
+	}
 
-	public ItemStack product() throws ShopInvalidStateException;
+	public final Transaction buy(Player client, Economy economy) throws IllegalStorageException {
+		if (!this.isValid()) {
+			throw new IllegalStorageException();
+		}
+
+		if (this.buyPrice() == 0) {
+			return Transaction.SELL_ONLY;
+		}
+
+		if (!economy.has(client, this.buyPrice)) {
+			return Transaction.CLIENT_INSUFFICIENT_FUNDS;
+		}
+
+		Transaction response = this.onBuy(client, economy);
+		
+		if (response.isSuccess()) {
+			this.itemFrame.getWorld().playSound(BUY_SOUND, this.itemFrame);
+		}
+
+		return response;
+	}
+
+	public final Transaction sell(Player client, Economy economy) throws IllegalStorageException {
+		if (!this.isValid()) {
+			throw new IllegalStorageException();
+		}
+
+		if (this.sellPrice == 0) {
+			return Transaction.BUY_ONLY;
+		}
+
+		if (!client.getInventory().contains(this.product)) {
+			return Transaction.CLIENT_INSUFFICIENT_ITEMS;
+		}
+
+		Transaction response = this.onSell(client, economy);
+		
+		if (response.isSuccess()) {
+			this.itemFrame.getWorld().playSound(SELL_SOUND, this.itemFrame);			
+		}
+
+		return response;
+	}
+
+	public final double buyPrice() {
+		return this.buyPrice;
+	}
+
+	public final double sellPrice() {
+		return this.sellPrice;
+	}
+
+	public final OfflinePlayer owner() {
+		return this.owner;
+	}
+
+	public final ItemStack product() {
+		return new ItemStack(this.product);
+	}
+
+	public final void startParticles() {
+		ShopParticle.start(this.itemFrame, this.plugin);
+	}
+
+	public final void stopParticles() {
+		ShopParticle.stop(this.itemFrame);
+	}
+
+	static int capacityOf(ItemStack[] storage, ItemStack itemstack) {
+		int emptySlots = (int) Stream.of(storage).filter(Objects::isNull).count();
+	
+		int total =	Stream.of(storage).
+			filter(Objects::nonNull).
+			filter(item -> item.isSimilar(itemstack)).
+			mapToInt(ItemStack::getAmount).
+			sum();
+	
+		int stacksUsed = (int) Stream.of(storage).
+			filter(Objects::nonNull).
+			filter(item -> item.isSimilar(itemstack)).
+			count();
+		
+		int leftoverCapacity = stacksUsed * itemstack.getMaxStackSize() - total;
+		int emptySlotsCapacity = emptySlots * itemstack.getMaxStackSize();
+	
+		return emptySlotsCapacity + leftoverCapacity;
+	}
+
+	static Block getBlockHolding(ItemFrame itemframe) {
+		return itemframe.getWorld().getBlockAt(itemframe.getLocation()).getRelative(itemframe.getAttachedFace());
+	}
+
 }

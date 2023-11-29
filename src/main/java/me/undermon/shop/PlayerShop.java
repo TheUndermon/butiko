@@ -1,0 +1,114 @@
+package me.undermon.shop;
+
+import java.util.Objects;
+import java.util.stream.Stream;
+
+import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.Chest;
+import org.bukkit.block.Container;
+import org.bukkit.block.ShulkerBox;
+import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+
+import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
+import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
+
+final class PlayerShop extends Shop {
+
+	protected PlayerShop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice) {
+		super(plugin, itemFrame, owner, product, buyPrice, sellPrice, false);
+	}
+
+	private Inventory getInventory() {
+		Container container = (Container) Shop.getBlockHolding(this.itemFrame).getState();
+
+		return container.getInventory();
+	}
+
+	@Override
+	protected int onStock() {
+		return Stream.of(getInventory().getStorageContents()).
+			filter(Objects::nonNull).
+			filter(item -> item.isSimilar(this.product)).
+			mapToInt(ItemStack::getAmount).
+			sum() / this.product.getAmount();
+	}
+
+	@Override
+	protected boolean hasValidHoldingBlock() {
+		return PlayerShop.isHolderBlockValid(this.itemFrame);
+	}
+
+	public static boolean isHolderBlockValid(ItemFrame itemFrame) {
+		return Shop.getBlockHolding(itemFrame).getState() instanceof Container container && PlayerShop.isAllowedContainer(container);
+	}
+
+	private static boolean isAllowedContainer(Container container) {
+		return container instanceof Chest || container instanceof Barrel || container instanceof ShulkerBox;
+	}
+
+	@Override
+	protected Transaction onBuy(Player client, Economy economy) {
+
+		if (this.stock() == 0) {
+			return Transaction.SHOP_INSUFFICIENT_STOCK;
+		}
+
+		EconomyResponse depositOwner = economy.depositPlayer(this.owner, this.buyPrice);
+
+		if (depositOwner.type != ResponseType.SUCCESS) {
+			return Transaction.UNKNOWN_FAILURE;
+		}
+
+		EconomyResponse withdrawClient = economy.withdrawPlayer(client, this.buyPrice);
+
+		if (withdrawClient.type == ResponseType.SUCCESS) {
+			
+			if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
+				economy.depositPlayer(client, this.sellPrice);
+				
+				return Transaction.CLIENT_INSUFFICIENT_SPACE;
+			} else {
+				client.getInventory().addItem(new ItemStack(this.product));
+				this.getInventory().removeItem(this.product);
+
+				return Transaction.BOUGHT_SUCCESFULLY;
+			}
+
+		} else {
+			economy.withdrawPlayer(this.owner, this.buyPrice);
+			return Transaction.UNKNOWN_FAILURE;
+		}
+	}
+
+	@Override
+	protected Transaction onSell(Player client, Economy economy) {
+
+		if (!economy.has(this.owner, this.sellPrice)) {
+			return Transaction.SHOP_INSUFFICIENT_FUNDS;
+		}
+
+		if (Shop.capacityOf(getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
+			return Transaction.SHOP_INSUFFICIENT_SPACE;
+		}
+
+		EconomyResponse depositToClient = economy.depositPlayer(client, this.sellPrice);
+
+		if (depositToClient.type == ResponseType.SUCCESS) {
+			client.getInventory().removeItem(this.product);
+			economy.withdrawPlayer(this.owner, this.sellPrice);
+			this.getInventory().addItem(this.product);
+
+			return Transaction.SOLD_SUCCESFULLY;
+		} else {
+
+			return Transaction.UNKNOWN_FAILURE;
+		}
+	}
+
+}
