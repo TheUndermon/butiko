@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
-class PlayerDataAccessor {
+final class PlayerDataAccessor {
 	private static final String PREFIX = "count_";
 	private Plugin plugin;
 	

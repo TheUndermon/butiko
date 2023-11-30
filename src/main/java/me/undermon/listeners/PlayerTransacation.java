@@ -18,7 +18,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.milkbowl.vault.economy.Economy;
 
-public class PlayerTransacation implements Listener {
+public final class PlayerTransacation implements Listener {
 	private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 	private Configuration configuration;
 	private Economy economy;

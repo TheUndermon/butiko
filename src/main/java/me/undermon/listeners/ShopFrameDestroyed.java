@@ -7,7 +7,7 @@ import org.bukkit.event.hanging.HangingBreakEvent;
 
 import me.undermon.shop.ShopHandler;
 
-public class ShopFrameDestroyed implements Listener {
+public final class ShopFrameDestroyed implements Listener {
 	private ShopHandler shopHandler;
 
 	public ShopFrameDestroyed(ShopHandler shopHandler) {
