@@ -1,7 +1,10 @@
 package me.undermon.shop;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -17,6 +20,7 @@ import me.undermon.shop.exceptions.IllegalStorageException;
 public final class ShopHandler {
 	private final Plugin plugin;
 	private final ShopDataAccessor shopDataAccessor;
+	private static final Map<UUID, Shop> SHOPS = new HashMap<>(); 
 
 	public ShopHandler(Plugin plugin) {
 		this.plugin = plugin;
@@ -25,6 +29,7 @@ public final class ShopHandler {
 
 	public void remove(Shop shop) {
 		shop.stopParticles();
+		SHOPS.remove(shop.itemFrame.getUniqueId());
 		this.shopDataAccessor.clear(shop.getItemFrame());
 	}
 
@@ -60,16 +65,27 @@ public final class ShopHandler {
 
 			shop.startParticles();
 
+			SHOPS.put(itemFrame.getUniqueId(), shop);
+
 			return shop;
 		}
 	}
 
+	public void removeFromCache(Shop shop) {
+		SHOPS.remove(shop.itemFrame.getUniqueId());
+	}
+
 	public Optional<Shop> getShop(ItemFrame itemFrame) {
 		Objects.requireNonNull(itemFrame);
+
+		System.out.println("Shop instances in cache: " + SHOPS.size());
 	
 		Shop shop = null;
-	
-		if (this.shopDataAccessor.hasShopData(itemFrame)) {
+
+		if (SHOPS.containsKey(itemFrame.getUniqueId())) {
+			shop = SHOPS.get(itemFrame.getUniqueId());
+
+		} else if (this.shopDataAccessor.hasShopData(itemFrame)) {
 			OfflinePlayer owner = this.shopDataAccessor.owner(itemFrame).orElseThrow();
 			ItemStack product = itemFrame.getItem().asQuantity(this.shopDataAccessor.amount(itemFrame).orElseThrow());
 			double buyPrice = this.shopDataAccessor.buyPrice(itemFrame).orElseThrow();
@@ -80,6 +96,8 @@ public final class ShopHandler {
 			} else {
 				shop =  new PlayerShop(this.plugin, itemFrame, owner, product, buyPrice, sellPrice);
 			}
+
+			SHOPS.put(itemFrame.getUniqueId(), shop);
 		}
 	
 		return Optional.ofNullable(shop);
