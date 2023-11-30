@@ -82,7 +82,7 @@ public final class ShopHandler {
 		} else if (!isValidAmount) {
 			throw new IllegalAmountException();	
 		} else {
-			this.writeData(itemFrame, owner, amount, buyPrice, sellPrice, hasValidHoldingBlock);
+			this.writeData(itemFrame, owner, amount, buyPrice, sellPrice, isServerOwned);
 			
 			Shop shop = this.getShop(itemFrame).orElseThrow();
 
