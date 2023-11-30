@@ -55,30 +55,19 @@ final class PlayerShop extends Shop {
 	@Override
 	protected Transaction onBuy(Player client, Economy economy) {
 
-		if (this.stock() == 0) {
-			return Transaction.SHOP_INSUFFICIENT_STOCK;
-		}
-
 		EconomyResponse depositOwner = economy.depositPlayer(this.owner, this.buyPrice);
 
 		if (depositOwner.type != ResponseType.SUCCESS) {
 			return Transaction.UNKNOWN_FAILURE;
 		}
 
-		EconomyResponse withdrawClient = economy.withdrawPlayer(client, this.buyPrice);
+		EconomyResponse withdrawFromClient = economy.withdrawPlayer(client, this.buyPrice);
 
-		if (withdrawClient.type == ResponseType.SUCCESS) {
-			
-			if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
-				economy.depositPlayer(client, this.sellPrice);
-				
-				return Transaction.CLIENT_INSUFFICIENT_SPACE;
-			} else {
-				client.getInventory().addItem(new ItemStack(this.product));
-				this.getInventory().removeItem(this.product);
+		if (withdrawFromClient.type == ResponseType.SUCCESS) {			
+			client.getInventory().addItem(new ItemStack(this.product));
+			this.getInventory().removeItem(this.product);
 
-				return Transaction.BOUGHT_SUCCESFULLY;
-			}
+			return Transaction.BOUGHT_SUCCESFULLY;
 
 		} else {
 			economy.withdrawPlayer(this.owner, this.buyPrice);
@@ -93,19 +82,27 @@ final class PlayerShop extends Shop {
 			return Transaction.SHOP_INSUFFICIENT_FUNDS;
 		}
 
-		if (Shop.capacityOf(getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
+		if (Shop.capacityOf(this.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
 			return Transaction.SHOP_INSUFFICIENT_SPACE;
 		}
 
 		EconomyResponse depositToClient = economy.depositPlayer(client, this.sellPrice);
+		EconomyResponse withdrawFromOwner = economy.withdrawPlayer(this.owner, this.sellPrice);
 
-		if (depositToClient.type == ResponseType.SUCCESS) {
+		if (depositToClient.type == ResponseType.SUCCESS && withdrawFromOwner.type == ResponseType.SUCCESS) {
 			client.getInventory().removeItem(this.product);
-			economy.withdrawPlayer(this.owner, this.sellPrice);
-			this.getInventory().addItem(this.product);
+			
+			this.getInventory().addItem(new ItemStack(this.product));
 
 			return Transaction.SOLD_SUCCESFULLY;
 		} else {
+			if (depositToClient.type == ResponseType.SUCCESS) {
+				economy.withdrawPlayer(client, this.sellPrice);
+			}
+
+			if (withdrawFromOwner.type == ResponseType.SUCCESS) {
+				economy.depositPlayer(this.owner, this.sellPrice);
+			}
 
 			return Transaction.UNKNOWN_FAILURE;
 		}

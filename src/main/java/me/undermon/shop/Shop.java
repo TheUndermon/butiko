@@ -105,6 +105,14 @@ public abstract class Shop {
 			return Transaction.CLIENT_INSUFFICIENT_FUNDS;
 		}
 
+		if (this.onStock() == 0) {
+			return Transaction.SHOP_INSUFFICIENT_STOCK;
+		}
+
+		if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
+			return Transaction.CLIENT_INSUFFICIENT_SPACE;
+		}
+
 		Transaction response = this.onBuy(client, economy);
 		
 		if (response.isSuccess()) {
@@ -123,7 +131,7 @@ public abstract class Shop {
 			return Transaction.BUY_ONLY;
 		}
 
-		if (!client.getInventory().contains(this.product)) {
+		if (!client.getInventory().containsAtLeast(this.product, this.product.getAmount())) {
 			return Transaction.CLIENT_INSUFFICIENT_ITEMS;
 		}
 

@@ -32,28 +32,22 @@ final class ServerShop extends Shop {
 
 	@Override
 	protected Transaction onBuy(Player client, Economy economy) {
-		EconomyResponse response = economy.withdrawPlayer(client, this.buyPrice);
+		EconomyResponse withdrawFromClient = economy.withdrawPlayer(client, this.buyPrice);
 
-		if (response.type == ResponseType.SUCCESS) {
-			
-			if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
-				economy.depositPlayer(client, this.sellPrice());
-				
-				return Transaction.CLIENT_INSUFFICIENT_SPACE;
-			} else {
-				client.getInventory().addItem(this.product());
-				return Transaction.BOUGHT_SUCCESFULLY;
-			}
+		if (withdrawFromClient.type == ResponseType.SUCCESS) {			
+			client.getInventory().addItem(this.product());
 
+			return Transaction.BOUGHT_SUCCESFULLY;
 		} else {
-
 			return Transaction.UNKNOWN_FAILURE;
 		}
 	}
 
 	@Override
 	protected Transaction onSell(Player client, Economy economy) {
-		if (economy.depositPlayer(client, this.sellPrice).type == ResponseType.SUCCESS) {
+		EconomyResponse depositToClient = economy.depositPlayer(client, this.sellPrice);
+
+		if (depositToClient.type == ResponseType.SUCCESS) {
 			client.getInventory().removeItem(this.product);
 
 			return Transaction.SOLD_SUCCESFULLY;
