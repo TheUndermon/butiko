@@ -26,7 +26,7 @@ final class ShopRemove extends Command {
 
 		this.messages = messages;
 
-		this.addSwitch(OTHER_FLAG, sender -> sender.hasPermission(ShopTabExecutor.ADMIN_SHOP_REMOVE_OTHER_PERMISSION));
+		this.addSwitch(OTHER_FLAG, sender -> sender.hasPermission(Permissions.REMOVE_OTHER_PLAYER_SHOP.getNode()));
 	}
 
 	@Override
@@ -52,8 +52,8 @@ final class ShopRemove extends Command {
 
 		boolean isOwner = player.getUniqueId().equals(shop.owner().getUniqueId());
 
-		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && sender.hasPermission(ShopTabExecutor.ADMIN_SHOP_REMOVE_PERMISSION);
-		boolean isRemovingOtherAndHasPerm = sender.hasPermission(ShopTabExecutor.ADMIN_SHOP_REMOVE_OTHER_PERMISSION) && arguments.getSwitch(OTHER_FLAG);
+		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && sender.hasPermission(Permissions.REMOVE_SERVER_SHOP.getNode());
+		boolean isRemovingOtherAndHasPerm = sender.hasPermission(Permissions.REMOVE_OTHER_PLAYER_SHOP.getNode()) && arguments.getSwitch(OTHER_FLAG);
 		boolean isRemovingOwnNormalShop = isOwner && !shop.isServerOwned();
 
 		if (isRemovingOwnNormalShop || isRemovingOtherAndHasPerm || isRemovingServerShopAndHasPerm) {

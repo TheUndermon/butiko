@@ -15,13 +15,6 @@ import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import net.milkbowl.vault.economy.Economy;
 
 public final class ShopTabExecutor extends CommandTabExecutor {
-	static final String RELOAD_PERMISSION = "butiko.reload";
-	static final String ADMIN_SHOP_CREATE_PERMISSION = "butiko.admin.create";
-	static final String ADMIN_SHOP_REMOVE_PERMISSION = "butiko.admin.remove";
-	static final String ADMIN_SHOP_REMOVE_OTHER_PERMISSION = "butiko.admin.removeother";
-	static final String SHOP_CREATE_PERMISSION = "butiko.shop.create";
-	static final String SHOP_REMOVE_PERMISSION = "butiko.shop.remove";
-	static final String SHOP_TAX_EXEMPT_PERMISSION = "butiko.taxexempt";
 
 	static final MiniMessage MINI_MESSAGE = MiniMessage.builder().tags(StandardTags.defaults()).build();
 
@@ -36,7 +29,7 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 
 		this.add(new ShopCreate(shopHandler, this.messages, this.economy, this.configuration), Player.class::isInstance);
 		this.add(new ShopRemove(shopHandler, this.messages), Player.class::isInstance);
-		this.add(new ShopReload(this.configuration, messages), sender -> sender.hasPermission(RELOAD_PERMISSION));
+		this.add(new ShopReload(this.configuration, messages), sender -> sender.hasPermission(Permissions.RELOAD.getNode()));
 	}
 
 	private void sendLocalizedMessage(CommandSender sender, Message message) {
