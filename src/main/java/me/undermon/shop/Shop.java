@@ -192,4 +192,19 @@ public abstract class Shop {
 		return itemframe.getWorld().getBlockAt(itemframe.getLocation()).getRelative(itemframe.getAttachedFace());
 	}
 
+	@Override
+	public String toString() {
+		return 
+			"Shop [product=" + product.getType() +
+			", amount=" + this.product.getAmount() +
+			", buyPrice=" + buyPrice +
+			", sellPrice=" +sellPrice +
+			", owner=" + owner.getName() +
+			", isServerOwned=" + isServerOwned +
+			", itemframe=" + itemFrame.getUniqueId() +
+			"]";
+	}
+
+	
+
 }
