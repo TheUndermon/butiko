@@ -3,3 +3,5 @@ normal-shop-display: "<aqua>   --- <message:'display_player_shop'> ---</aqua><ne
 admin-shop-display: "<aqua>   --- <message:'display_server_shop'> ---</aqua><newline><gold><i><amount>x</i> <product> <enchantments:'(':', ':')'></gold><newline><yellow><lore:'  · ':'<newline>  · ':'<newline>'></yellow><if:'sells':'<green><message:'display_selling_for'></green>'><if:'buys_sells':' · '><if:'buys':'<red><message:'display_buying_for'></red>'>"
 
 reverse-buttons: false
+
+create-price: 0

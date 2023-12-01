@@ -13,10 +13,13 @@ import me.undermon.komandilo.Inputs;
 import me.undermon.shop.ShopHandler;
 import me.undermon.shop.exceptions.EmptyItemFrameException;
 import me.undermon.shop.exceptions.IllegalAmountException;
+import me.undermon.shop.exceptions.IllegalPriceException;
 import me.undermon.shop.exceptions.IllegalStorageException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
+import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
 final class ShopCreate extends Command {
 
@@ -37,6 +40,12 @@ final class ShopCreate extends Command {
 	class NotLookingAtItemFrameException extends RuntimeException {}
 
 	class MalformedBuyPriceException extends RuntimeException {}
+
+	class NotBuyingOrSellingException extends RuntimeException {}
+	
+	class InfiniteMoneyGenerationException extends RuntimeException {}
+	
+	class CannotAffordShopException extends RuntimeException {}
 
 	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration) {
 		super("create");
@@ -61,77 +70,89 @@ final class ShopCreate extends Command {
 		double buyPrice;
 		double sellPrice;
 
+		Component message;
+
 		try {
 			itemFrame = this.getItemFrameBeingLookedAt(player);
 			amount = this.parseAmount(inputs);
 			buyPrice = this.parseBuyPrice(inputs);
 			sellPrice = this.parseSellPrice(inputs);
-			
-			if (buyPrice == 0 && sellPrice == 0) {
-				Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_BUY_OR_SELL, player.locale()));
-				sender.sendMessage(message);
 
-				return;
-			}
-
-			if (buyPrice < 0 || sellPrice < 0) {
-				Component message = Component.text("prices must be positive").color(NamedTextColor.YELLOW);
-				sender.sendMessage(message);
-
-				return;
-			}
-
-			if (buyPrice != 0 && buyPrice < sellPrice) {
-				Component message = Component.text("buy price must be higher than the sell price").color(NamedTextColor.YELLOW);
-				sender.sendMessage(message);
-
-				return;
-			}
+			this.validPricesOrThrow(buyPrice, sellPrice);
 
 			if (amount == 0) {
 				amount = itemFrame.getItem().getMaxStackSize();
 			}
 
 			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
+			
+			this.createShop(player, itemFrame, amount, buyPrice, sellPrice,
+				inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode()));
 
-			if (inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode())) {
-				this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
-			} else {
-				this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
-			}
-
-			player.sendMessage(ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_CREATED, player.locale())));
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_CREATED, player.locale()));
 	
 		} catch (NotLookingAtItemFrameException e) {
-			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
-			sender.sendMessage(message);
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
 
 		} catch (MalformedAmountException e) {
-			Component message = Component.text("the amount is not a number").color(NamedTextColor.YELLOW);
-			sender.sendMessage(message);
+			message = Component.text("the amount is not a number").color(NamedTextColor.YELLOW);
 
 		} catch (MalformedBuyPriceException e) {
-			Component message = Component.text("the buy price is not a number").color(NamedTextColor.YELLOW);
-			sender.sendMessage(message);
+			 message = Component.text("the buy price is not a number").color(NamedTextColor.YELLOW);
 
 		} catch (MalformedSellPriceException e) {
-			Component message = Component.text("the sell price is not a number").color(NamedTextColor.YELLOW);
-			sender.sendMessage(message);
+			message = Component.text("the sell price is not a number").color(NamedTextColor.YELLOW);
 
 		} catch (IllegalStorageException e) {
-			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_CONTAINER, player.locale()));
-			sender.sendMessage(message);
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_CONTAINER, player.locale()));
 
 		} catch (EmptyItemFrameException e) {
-			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_EMPTY_ITEMFRAME, player.locale()));
-			sender.sendMessage(message);
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_EMPTY_ITEMFRAME, player.locale()));
 
 		} catch (IllegalAmountException e) {
-			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_AMOUNT, player.locale()));
-			sender.sendMessage(message);
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_AMOUNT, player.locale()));
+
+		} catch (NotBuyingOrSellingException e) {
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_BUY_OR_SELL, player.locale()));
+			
+		} catch (IllegalPriceException e) {
+			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_PRICE, player.locale()));
+		
+		} catch (InfiniteMoneyGenerationException e) {
+			message = Component.text("buy price must be higher than the sell price").color(NamedTextColor.YELLOW);
+		
+		} catch (CannotAffordShopException e) {
+			message = Component.text("you can't afford to create a shop").color(NamedTextColor.YELLOW);
+		}
+		
+		sender.sendMessage(message);
+	}
+
+	private void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice, boolean isServerShop) {
+
+		if (isServerShop) {
+			this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
+
+		} else {
+			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreatePrice());
+
+			if (withdrawFromPlayer.type == ResponseType.SUCCESS) {
+				this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
+			} else {
+				throw new CannotAffordShopException();
+			}
 
 		}
+	}
 
+	private void validPricesOrThrow(double buyPrice, double sellPrice) {
+		if (buyPrice == 0 && sellPrice == 0) {
+			throw new NotBuyingOrSellingException();
+		}
+
+		if (buyPrice != 0 && buyPrice < sellPrice) {
+			throw new IllegalAmountException();
+		}
 	}
 
 	private ItemFrame getItemFrameBeingLookedAt(Player player) {
