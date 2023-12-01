@@ -21,6 +21,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
+import me.undermon.shop.exceptions.DuplicatedShopException;
 import me.undermon.shop.exceptions.EmptyItemFrameException;
 import me.undermon.shop.exceptions.IllegalAmountException;
 import me.undermon.shop.exceptions.IllegalPriceException;
@@ -80,7 +81,9 @@ public final class ShopHandler {
 		} else if (!pricesArePositive) {
 			throw new IllegalPriceException();
 		} else if (!isValidAmount) {
-			throw new IllegalAmountException();	
+			throw new IllegalAmountException();
+		} else if (this.getShop(itemFrame).isPresent()) {
+			throw new DuplicatedShopException();
 		} else {
 			this.writeData(itemFrame, owner, amount, buyPrice, sellPrice, isServerOwned);
 			

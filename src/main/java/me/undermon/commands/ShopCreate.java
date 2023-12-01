@@ -12,6 +12,7 @@ import me.undermon.komandilo.Command;
 import me.undermon.komandilo.Inputs;
 import me.undermon.shop.ShopHandler;
 import me.undermon.shop.exceptions.EmptyItemFrameException;
+import me.undermon.shop.exceptions.IllegalAmountException;
 import me.undermon.shop.exceptions.IllegalStorageException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -73,8 +74,15 @@ final class ShopCreate extends Command {
 				return;
 			}
 
-			if (!ShopCreate.isValidPrice(buyPrice, sellPrice)) {
-				Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_PRICE, player.locale()));
+			if (buyPrice < 0 || sellPrice < 0) {
+				Component message = Component.text("prices must be positive").color(NamedTextColor.YELLOW);
+				sender.sendMessage(message);
+
+				return;
+			}
+
+			if (buyPrice != 0 && buyPrice < sellPrice) {
+				Component message = Component.text("buy price must be higher than the sell price").color(NamedTextColor.YELLOW);
 				sender.sendMessage(message);
 
 				return;
@@ -83,6 +91,8 @@ final class ShopCreate extends Command {
 			if (amount == 0) {
 				amount = itemFrame.getItem().getMaxStackSize();
 			}
+
+			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
 
 			if (inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode())) {
 				this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
@@ -116,15 +126,12 @@ final class ShopCreate extends Command {
 			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_EMPTY_ITEMFRAME, player.locale()));
 			sender.sendMessage(message);
 
+		} catch (IllegalAmountException e) {
+			Component message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_AMOUNT, player.locale()));
+			sender.sendMessage(message);
+
 		}
 
-	}
-
-	static boolean isValidPrice(double buy, double sell) {
-		boolean hasNoNegativePrice = buy >= 0 && sell >= 0;
-		boolean noInfiniteMoney = buy == 0 || buy > sell;
-
-		return hasNoNegativePrice && noInfiniteMoney;
 	}
 
 	private ItemFrame getItemFrameBeingLookedAt(Player player) {
