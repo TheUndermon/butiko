@@ -126,7 +126,7 @@ public final class TagResolvers {
 			
 			for (int i = 0; i < enchantments.size(); i++) {
 				Component name = Component.translatable(enchantments.get(i).getKey());
-				Component level = Component.text(enchantments.get(i).getValue());
+				Component level = Component.text(asRomanNumeral(enchantments.get(i).getValue()));
 				
 				int isLast = enchantments.size() - 1;
 				
@@ -144,6 +144,23 @@ public final class TagResolvers {
 			
 			return Tag.inserting(lore.build());
 		});
+	}
+
+	private static String asRomanNumeral(int number) {
+		return switch (number) {
+			case 1 -> "I";
+			case 2 -> "II"; 
+			case 3 -> "III"; 
+			case 4 -> "IV"; 
+			case 5 -> "V"; 
+			case 6 -> "VI"; 
+			case 7 -> "VII"; 
+			case 8 -> "VIII"; 
+			case 9 -> "IX"; 
+			case 10 -> "X"; 
+ 
+			default -> "X+";
+		};
 	}
 
 	public static TagResolver lore(ItemStack product) {
