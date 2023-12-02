@@ -31,4 +31,8 @@ public class Configuration {
 		return this.plugin.getConfig().getDouble("create-price");
 	}
 
+	public boolean townyOnlyInShopPlots() {
+		return this.plugin.getConfig().getConfigurationSection("towny").getBoolean("only-in-shop-plots");
+	}
+
 }

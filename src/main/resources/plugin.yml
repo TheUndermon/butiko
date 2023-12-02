@@ -4,6 +4,7 @@ main: me.undermon.Butiko
 description: ${project.description}
 api-version: '1.13'
 depend: [Vault]
+softdepend: [Towny]
 
 permissions :
   butiko.*:

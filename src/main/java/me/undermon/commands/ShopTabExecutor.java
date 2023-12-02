@@ -22,12 +22,12 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 	private Configuration configuration;
 	private Economy economy;
 
-	public ShopTabExecutor(ShopHandler shopHandler, Configuration configuration, Messages messages, Economy economy) {
+	public ShopTabExecutor(ShopHandler shopHandler, Configuration configuration, Messages messages, Economy economy, boolean townyIsPresent) {
 		this.configuration = configuration;
 		this.messages = messages;
 		this.economy = economy;
 
-		this.add(new ShopCreate(shopHandler, this.messages, this.economy, this.configuration), Player.class::isInstance);
+		this.add(new ShopCreate(shopHandler, this.messages, this.economy, this.configuration, townyIsPresent), Player.class::isInstance);
 		this.add(new ShopRemove(shopHandler, this.messages), Player.class::isInstance);
 		this.add(new ShopReload(this.configuration, messages), sender -> sender.hasPermission(Permissions.RELOAD.getNode()));
 	}

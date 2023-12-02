@@ -5,6 +5,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
+import com.palmergames.bukkit.towny.utils.ShopPlotUtil;
+
 import me.undermon.Configuration;
 import me.undermon.Messages;
 import me.undermon.Messages.Message;
@@ -32,6 +34,7 @@ final class ShopCreate extends Command {
 	private Economy economy;
 	private Configuration configuration;
 	private ShopHandler shopHandler;
+	private boolean townyIsPresent;
 
 	class MalformedAmountException extends RuntimeException {}
 
@@ -47,13 +50,16 @@ final class ShopCreate extends Command {
 	
 	class CannotAffordShopException extends RuntimeException {}
 
-	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration) {
+	class IllegalLocationException extends RuntimeException {}
+
+	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration, boolean townyIsPresent) {
 		super("create");
 		this.shopHandler = shopHandler;
 
 		this.messages = messages;
 		this.economy = economy;
 		this.configuration = configuration;
+		this.townyIsPresent = townyIsPresent;
 
 		this.addFlag(BUY);
 		this.addFlag(SELL);
@@ -123,6 +129,9 @@ final class ShopCreate extends Command {
 		
 		} catch (CannotAffordShopException e) {
 			message = Component.text("you can't afford to create a shop").color(NamedTextColor.YELLOW);
+
+		} catch (IllegalLocationException e) {
+			message = Component.text("you can't create a shop here").color(NamedTextColor.YELLOW);
 		}
 		
 		sender.sendMessage(message);
@@ -134,6 +143,12 @@ final class ShopCreate extends Command {
 			this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
 
 		} else {
+			if (this.townyIsPresent && this.configuration.townyOnlyInShopPlots()) {
+				if (!ShopPlotUtil.doesPlayerHaveAbilityToEditShopPlot(player, itemFrame.getLocation())) {
+					throw new IllegalLocationException();
+				}
+			}
+
 			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreatePrice());
 
 			if (withdrawFromPlayer.type == ResponseType.SUCCESS) {
@@ -141,7 +156,6 @@ final class ShopCreate extends Command {
 			} else {
 				throw new CannotAffordShopException();
 			}
-
 		}
 	}
 

@@ -21,13 +21,14 @@ public final class Butiko extends JavaPlugin {
 	@Override
 	public void onEnable() {
 		Logger logger = this.getSLF4JLogger();
+
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
 		Messages messages = new Messages(this, logger);
 
 		registerListeners(messages);
 
-		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy);
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy, this.hasTowny());
 
 
 		this.getCommand("shop").setExecutor(shopCommand);
@@ -41,7 +42,11 @@ public final class Butiko extends JavaPlugin {
 		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.configuration, this.economy, messages), this);
 	}
 
-	public Economy getEconomy() {
+	private boolean hasTowny() {
+		return this.getServer().getPluginManager().getPlugin("Towny") != null;
+	}
+
+	private Economy getEconomy() {
 		PluginManager pluginManager = this.getServer().getPluginManager();
 
 		if (pluginManager.getPlugin("Vault") == null) {
