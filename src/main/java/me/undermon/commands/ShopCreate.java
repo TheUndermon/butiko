@@ -64,6 +64,7 @@ final class ShopCreate extends Command {
 
 	@Override
 	public void onCommand(CommandSender sender, Inputs inputs) {
+		boolean isServerShop = inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode());
 		Player player = (Player) sender;
 		ItemFrame itemFrame;
 		int amount;
@@ -86,8 +87,7 @@ final class ShopCreate extends Command {
 
 			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
 			
-			this.createShop(player, itemFrame, amount, buyPrice, sellPrice,
-				inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode()));
+			this.createShop(player, itemFrame, amount, buyPrice, sellPrice, isServerShop);
 
 			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_CREATED, player.locale()));
 	
