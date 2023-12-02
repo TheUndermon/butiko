@@ -64,7 +64,7 @@ final class ShopCreate extends Command {
 
 	@Override
 	public void onCommand(CommandSender sender, Inputs inputs) {
-		boolean isServerShop = inputs.getSwitch(ADMIN) && sender.hasPermission(Permissions.CREATE_SERVER_SHOP.getNode());
+		boolean isServerShop = inputs.getSwitch(ADMIN) && Permissions.CREATE_SERVER_SHOP.has(sender);
 		Player player = (Player) sender;
 		ItemFrame itemFrame;
 		int amount;
