@@ -7,9 +7,7 @@ enum Permissions {
 	CREATE_SHOP("butiko.create"),
 	RELOAD_FILES("butiko.admin.reload"),
 	CREATE_SERVER_SHOP("butiko.admin.create"),
-	REMOVE_OTHER_PLAYER_SHOP("butiko.admin.remove"),
-	TOWNY_CREATE_SHOP_ANYWHERE("butiko.towny.anywhere"),
-	TOWNY_CREATE_SHOP_TOWN("butiko.towny.town");
+	REMOVE_OTHER_PLAYER_SHOP("butiko.admin.remove");
 
 	private String node;
 
