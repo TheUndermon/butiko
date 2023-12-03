@@ -150,7 +150,7 @@ final class ShopCreate extends Command {
 		}
 
 		if (!Permissions.NO_CREATION_FEE.has(player)) {
-			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreatePrice());
+			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreateFee());
 
 			if (withdrawFromPlayer.type != ResponseType.SUCCESS) {
 				throw new CannotAffordShopException();

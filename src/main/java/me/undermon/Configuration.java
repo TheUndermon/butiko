@@ -27,8 +27,8 @@ public class Configuration {
 		return this.plugin.getConfig().getBoolean("reverse-buttons");
 	}
 
-	public double getCreatePrice() {
-		return this.plugin.getConfig().getDouble("create-price");
+	public double getCreateFee() {
+		return this.plugin.getConfig().getDouble("create-fee");
 	}
 
 	public boolean townyOnlyInShopPlots() {

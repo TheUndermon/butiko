@@ -4,7 +4,7 @@ admin-shop-display: "<aqua>   --- <message:'display_server_shop'> ---</aqua><new
 
 reverse-buttons: false
 
-create-price: 0
+create-fee: 0
 
 towny:
   only-in-shop-plots: true
