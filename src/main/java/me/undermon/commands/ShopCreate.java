@@ -92,8 +92,12 @@ final class ShopCreate extends Command {
 			}
 
 			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
-			
-			this.createShop(player, itemFrame, amount, buyPrice, sellPrice, isServerShop);
+
+			if (isServerShop) {
+				this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
+			} else {
+				this.createPlayerShop(player, itemFrame, amount, buyPrice, sellPrice);
+			}
 
 			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_CREATED, player.locale()));
 	
@@ -137,26 +141,24 @@ final class ShopCreate extends Command {
 		sender.sendMessage(message);
 	}
 
-	private void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice, boolean isServerShop) {
+	private void createPlayerShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
 
-		if (isServerShop) {
-			this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
-
-		} else {
-			if (this.townyIsPresent && this.configuration.townyOnlyInShopPlots()) {
-				if (!ShopPlotUtil.doesPlayerHaveAbilityToEditShopPlot(player, itemFrame.getLocation())) {
-					throw new IllegalLocationException();
-				}
+		if (this.townyIsPresent && this.configuration.townyOnlyInShopPlots()) {
+			if (!ShopPlotUtil.doesPlayerHaveAbilityToEditShopPlot(player, itemFrame.getLocation())) {
+				throw new IllegalLocationException();
 			}
+		}
 
+		if (!Permissions.NO_CREATION_FEE.has(player)) {
 			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreatePrice());
 
-			if (withdrawFromPlayer.type == ResponseType.SUCCESS) {
-				this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
-			} else {
+			if (withdrawFromPlayer.type != ResponseType.SUCCESS) {
 				throw new CannotAffordShopException();
 			}
 		}
+
+		this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
+
 	}
 
 	private void validPricesOrThrow(double buyPrice, double sellPrice) {
