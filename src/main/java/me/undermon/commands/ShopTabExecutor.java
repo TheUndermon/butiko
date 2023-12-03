@@ -29,7 +29,7 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 
 		this.add(new ShopCreate(shopHandler, this.messages, this.economy, this.configuration, townyIsPresent), Player.class::isInstance);
 		this.add(new ShopRemove(shopHandler, this.messages), Player.class::isInstance);
-		this.add(new ShopReload(this.configuration, messages), sender -> sender.hasPermission(Permissions.RELOAD_FILES.getNode()));
+		this.add(new ShopReload(this.configuration, messages), Permissions.RELOAD_FILES::has);
 	}
 
 	private void sendLocalizedMessage(CommandSender sender, Message message) {
