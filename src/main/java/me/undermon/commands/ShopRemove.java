@@ -52,15 +52,16 @@ final class ShopRemove extends Command {
 
 		boolean isOwner = player.getUniqueId().equals(shop.owner().getUniqueId());
 
-		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(target);
-		boolean isRemovingOtherAndHasPerm = sender.hasPermission(Permissions.REMOVE_OTHER_PLAYER_SHOP.getNode()) && arguments.getSwitch(OTHER_FLAG);
 		boolean isRemovingOwnNormalShop = isOwner && !shop.isServerOwned();
+		boolean isRemovingOtherAndHasPerm = !isOwner && Permissions.REMOVE_OTHER_PLAYER_SHOP.has(sender);
+		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(target);
 
 		if (isRemovingOwnNormalShop || isRemovingOtherAndHasPerm || isRemovingServerShopAndHasPerm) {
 			shopHandler.remove(shop);
 			
 			sendLocalizedMessage(player, Message.COMMAND_SHOP_REMOVED);
 		} else {
+			//  TODO change message to "you can't remove this shop"
 			sendLocalizedMessage(player, Message.COMMAND_NOT_OWNER);
 		}
 	}
