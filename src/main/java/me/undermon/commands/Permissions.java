@@ -3,12 +3,13 @@ package me.undermon.commands;
 import org.bukkit.permissions.Permissible;
 
 enum Permissions {
-	RELOAD("butiko.reload"),
+	NO_CREATION_FEE("butiko.nofee"),
+	CREATE_SHOP("butiko.create"),
+	RELOAD_FILES("butiko.admin.reload"),
 	CREATE_SERVER_SHOP("butiko.admin.create"),
-	CREATE_PLAYER_SHOP("butiko.shop.create"),
-	REMOVE_PLAYER_SHOP("butiko.shop.remove"),
-	REMOVE_OTHER_PLAYER_SHOP("butiko.admin.removeother"),
-	REMOVE_SERVER_SHOP("butiko.admin.remove");
+	REMOVE_OTHER_PLAYER_SHOP("butiko.admin.remove"),
+	TOWNY_CREATE_SHOP_ANYWHERE("butiko.towny.anywhere"),
+	TOWNY_CREATE_SHOP_TOWN("butiko.towny.town");
 
 	private String node;
 

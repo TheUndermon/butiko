@@ -52,7 +52,7 @@ final class ShopRemove extends Command {
 
 		boolean isOwner = player.getUniqueId().equals(shop.owner().getUniqueId());
 
-		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && sender.hasPermission(Permissions.REMOVE_SERVER_SHOP.getNode());
+		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(target);
 		boolean isRemovingOtherAndHasPerm = sender.hasPermission(Permissions.REMOVE_OTHER_PLAYER_SHOP.getNode()) && arguments.getSwitch(OTHER_FLAG);
 		boolean isRemovingOwnNormalShop = isOwner && !shop.isServerOwned();
 
