@@ -20,11 +20,9 @@ public final class Butiko extends JavaPlugin {
 
 	@Override
 	public void onEnable() {
-		Logger logger = this.getSLF4JLogger();
-
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
-		Messages messages = new Messages(this, logger);
+		Messages messages = new Messages(this);
 
 		registerListeners(messages);
 
