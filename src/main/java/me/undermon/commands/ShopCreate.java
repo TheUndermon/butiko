@@ -9,7 +9,6 @@ import com.palmergames.bukkit.towny.utils.ShopPlotUtil;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
-import me.undermon.Messages.Message;
 import me.undermon.komandilo.Command;
 import me.undermon.komandilo.Inputs;
 import me.undermon.shop.ShopHandler;
@@ -18,7 +17,6 @@ import me.undermon.shop.exceptions.IllegalAmountException;
 import me.undermon.shop.exceptions.IllegalPriceException;
 import me.undermon.shop.exceptions.IllegalStorageException;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
@@ -38,11 +36,9 @@ final class ShopCreate extends Command {
 
 	class MalformedAmountException extends RuntimeException {}
 
-	class MalformedSellPriceException extends RuntimeException {}
+	class MalformedPriceException extends RuntimeException {}
 
 	class NotLookingAtItemFrameException extends RuntimeException {}
-
-	class MalformedBuyPriceException extends RuntimeException {}
 
 	class NotBuyingOrSellingException extends RuntimeException {}
 	
@@ -64,7 +60,7 @@ final class ShopCreate extends Command {
 		this.addFlag(BUY);
 		this.addFlag(SELL);
 		this.addFlag(AMOUNT);
-		this.addSwitch(ADMIN, sender -> sender.hasPermission("butiko.admin"));
+		this.addSwitch(ADMIN, Permissions.CREATE_SERVER_SHOP::has);
 
 	}
 
@@ -82,8 +78,8 @@ final class ShopCreate extends Command {
 		try {
 			itemFrame = this.getItemFrameBeingLookedAt(player);
 			amount = this.parseAmount(inputs);
-			buyPrice = this.parseBuyPrice(inputs);
-			sellPrice = this.parseSellPrice(inputs);
+			buyPrice = this.parsePrice(inputs.getFlag(BUY).orElse("0"));
+			sellPrice = this.parsePrice(inputs.getFlag(SELL).orElse("0"));
 
 			this.validPricesOrThrow(buyPrice, sellPrice);
 
@@ -99,43 +95,35 @@ final class ShopCreate extends Command {
 				this.createPlayerShop(player, itemFrame, amount, buyPrice, sellPrice);
 			}
 
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_SHOP_CREATED, player.locale()));
+			message = this.messages.shopCreated(player.locale());
 	
 		} catch (NotLookingAtItemFrameException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_LOOK_AT_ITEMFRAME, player.locale()));
-
-		} catch (MalformedAmountException e) {
-			message = Component.text("the amount is not a number").color(NamedTextColor.YELLOW);
-
-		} catch (MalformedBuyPriceException e) {
-			 message = Component.text("the buy price is not a number").color(NamedTextColor.YELLOW);
-
-		} catch (MalformedSellPriceException e) {
-			message = Component.text("the sell price is not a number").color(NamedTextColor.YELLOW);
-
-		} catch (IllegalStorageException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_CONTAINER, player.locale()));
+			message = this.messages.notLookingAtItemFrame(player.locale());
 
 		} catch (EmptyItemFrameException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_EMPTY_ITEMFRAME, player.locale()));
+			message = this.messages.emptyItemFrame(player.locale());
 
-		} catch (IllegalAmountException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_AMOUNT, player.locale()));
-
-		} catch (NotBuyingOrSellingException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_MUST_BUY_OR_SELL, player.locale()));
-			
-		} catch (IllegalPriceException e) {
-			message = ShopTabExecutor.MINI_MESSAGE.deserialize(this.messages.get(Message.COMMAND_INVALID_PRICE, player.locale()));
-		
-		} catch (InfiniteMoneyGenerationException e) {
-			message = Component.text("buy price must be higher than the sell price").color(NamedTextColor.YELLOW);
-		
 		} catch (CannotAffordShopException e) {
-			message = Component.text("you can't afford to create a shop").color(NamedTextColor.YELLOW);
+			message = this.messages.cannotAffordFee(player.locale(), this.economy.format(this.configuration.getCreateFee()));
 
 		} catch (IllegalLocationException e) {
-			message = Component.text("you can't create a shop here").color(NamedTextColor.YELLOW);
+			message = this.messages.townyNotShopPlot(player.locale());
+
+		} catch (IllegalStorageException e) {
+			message = this.messages.invalidShopContainer(player.locale());
+
+		} catch (MalformedAmountException | IllegalAmountException e) {
+			message = this.messages.invalidAmount(player.locale());
+
+		} catch (NotBuyingOrSellingException e) {
+			message = this.messages.mustBuyOrSell(player.locale());
+
+		} catch (MalformedPriceException | IllegalPriceException e) {
+			message = this.messages.invalidPrice(player.locale());
+
+		} catch (InfiniteMoneyGenerationException e) {
+			message = this.messages.buyPriceMustBeHigherThanSellPrice(player.locale());
+
 		}
 		
 		sender.sendMessage(message);
@@ -167,7 +155,7 @@ final class ShopCreate extends Command {
 		}
 
 		if (buyPrice != 0 && buyPrice < sellPrice) {
-			throw new IllegalAmountException();
+			throw new InfiniteMoneyGenerationException();
 		}
 	}
 
@@ -189,24 +177,12 @@ final class ShopCreate extends Command {
 		}
 	}
 
-	private double parseBuyPrice(Inputs inputs) {
-		try {
-			return parsePrice(inputs.getFlag(BUY).orElse("0"));
-		} catch (NumberFormatException e) {
-			throw new MalformedBuyPriceException();
-		}
-	}
-
-	private double parseSellPrice(Inputs inputs) {
-		try {
-			return parsePrice(inputs.getFlag(SELL).orElse("0"));
-		} catch (NumberFormatException e) {
-			throw new MalformedSellPriceException();
-		}
-	}
-
 	private double parsePrice(String price) {
-		return Double.parseDouble(price.replace(",", "."));
+		try {
+			return Double.parseDouble(price.replace(",", "."));
+		} catch (NumberFormatException e) {
+			throw new MalformedPriceException();
+		}
 	}
 
 }

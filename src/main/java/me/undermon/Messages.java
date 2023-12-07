@@ -1,75 +1,262 @@
 package me.undermon;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.DoubleFunction;
 
+import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
-import me.undermon.shop.Shop.Transaction;
+import me.undermon.shop.Shop;
 import me.undermon.undrlib.LocalizedMessages;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent.Builder;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 public final class Messages extends LocalizedMessages {
-	public Messages(Plugin plugin) {
+	private static final Component DISPLAY_SEPARATOR = Component.text(" · ").color(NamedTextColor.WHITE);
+	private static final NamedTextColor SUCCESS_COLOR = NamedTextColor.GREEN;
+	private static final NamedTextColor FAILURE_COLOR = NamedTextColor.YELLOW;
+	private static final MiniMessage MINI_MESSAGE = MiniMessage.builder().build();
+	private final DoubleFunction<String> formatter;
+
+	public Messages(Plugin plugin, DoubleFunction<String> formatter) {
 		super(plugin);
+		this.formatter = formatter;
 	}
 
-	public enum Message {
-		COMMAND_SHOP_CREATED,
-		COMMAND_SHOP_REMOVED,
-		COMMAND_SHOP_NOT_FOUND,
-		COMMAND_ALREADY_EXISTS,
-		COMMAND_EMPTY_ITEMFRAME,
-		COMMAND_INVALID_AMOUNT,
-		COMMAND_INVALID_PRICE,
-		COMMAND_INVALID_CONTAINER,
-		COMMAND_MUST_LOOK_AT_ITEMFRAME,
-		COMMAND_NO_PERMISSION,
-		COMMAND_NO_SHOPS_AVAILABLE,
-		COMMAND_USAGE,
-		COMMAND_NOT_OWNER,
-		COMMAND_RELOADED,
-		COMMAND_MUST_BUY_OR_SELL,
-		TRANSACTION_BOUGHT_SUCCESFULLY,
-		TRANSACTION_SOLD_SUCCESFULLY,
-		TRANSACTION_BUY_ONLY,
-		TRANSACTION_SELL_ONLY,
-		TRANSACTION_NO_STOCK,
-		TRANSACTION_SHOP_NO_FUNDS,
-		TRANSACTION_SHOP_NO_SPACE,
-		TRANSACTION_CLIENT_NO_FUNDS,
-		TRANSACTION_CLIENT_NO_SPACE,
-		TRANSACTION_CLIENT_NO_ITEM,
-		TRANSACTION_UNKNOWN_FAILURE,
-		TRANSACTION_INVALID_SHOP,
-		DISPLAY_SELLING_FOR,
-		DISPLAY_BUYING_FOR,
-		DISPLAY_WITH_STOCK,
-		DISPLAY_NO_STOCK;
-
-		public String getKey() {
-			return this.toString().toLowerCase();
-		} 
+	private Component buyPriceComponent(Shop shop, Locale locale) {
+		return (shop.buyPrice() > 0) ?
+			this.buyingFor(locale, this.formatter.apply(shop.buyPrice())).color(NamedTextColor.RED) : Component.empty();
 	}
 
-	public String get(Message entry, Locale locale) {
-		return this.get(entry.toString().toLowerCase(), locale);
+	private Component sellPriceComponent(Shop shop, Locale locale) {
+		return (shop.sellPrice() > 0) ? 
+			this.sellingFor(locale, formatter.apply(shop.sellPrice())).color(NamedTextColor.GREEN) : Component.empty();
 	}
 
-	public String get(Transaction response, Locale locale) {
-		Message entry = switch (response) {
-			case SOLD_SUCCESFULLY -> Message.TRANSACTION_SOLD_SUCCESFULLY;
-			case BOUGHT_SUCCESFULLY -> Message.TRANSACTION_BOUGHT_SUCCESFULLY;
-			case BUY_ONLY -> Message.TRANSACTION_BUY_ONLY;
-			case SELL_ONLY -> Message.TRANSACTION_SELL_ONLY;
-			case CLIENT_INSUFFICIENT_FUNDS -> Message.TRANSACTION_CLIENT_NO_FUNDS;
-			case CLIENT_INSUFFICIENT_SPACE -> Message.TRANSACTION_CLIENT_NO_SPACE;
-			case SHOP_INSUFFICIENT_STOCK -> Message.TRANSACTION_NO_STOCK;
-			case SHOP_INSUFFICIENT_FUNDS -> Message.TRANSACTION_SHOP_NO_FUNDS;
-			case SHOP_INSUFFICIENT_SPACE -> Message.TRANSACTION_SHOP_NO_SPACE;
-			case CLIENT_INSUFFICIENT_ITEMS -> Message.TRANSACTION_CLIENT_NO_ITEM;
-			case UNKNOWN_FAILURE -> Message.TRANSACTION_UNKNOWN_FAILURE;
-		};
+	private Component productComponent(Shop shop) {
+		return Component.text(shop.product().getAmount()).
+			append(Component.text("x")).
+			color(NamedTextColor.GOLD).
+			appendSpace().
+			append(Component.translatable(shop.product()));
+	}
+
+	private Component ownerComponent(Shop shop, Locale locale) {
+		if (shop.isServerOwned()) {
+			return this.serverShopTitle(locale).color(NamedTextColor.AQUA);
+		} else {
+			return this.playerShopTitle(locale, shop.owner().getName()).color(NamedTextColor.AQUA);
+		}
+	}
+
+	public Component shopDisplay(Shop shop, Locale locale) {
+		Builder display = Component.text();
+
+		display.
+		append(this.ownerComponent(shop, locale)).
+		append(DISPLAY_SEPARATOR).
+		append(this.productComponent(shop)).
+		append(enchantmentsComponent(shop.product())).
+		append((shop.buyPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
+		append(buyPriceComponent(shop, locale)).
+		append((shop.sellPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
+		append(sellPriceComponent(shop, locale));
+
+		return display.build();
+	}
+
+	private static Component enchantmentsComponent(ItemStack itemStack) {
+		Builder lore = Component.text();
+		var enchantments = getEnchantments(itemStack);
 		
-		return this.get(entry, locale);
+		for (int i = 0; i < enchantments.size(); i++) {
+			Component enchantmentName = Component.translatable(enchantments.get(i).getKey());
+			Component enchantmentLevel = Component.text(asRomanNumeral(enchantments.get(i).getValue()));
+
+			int lastElementIndex = enchantments.size() - 1;
+
+			lore.append((i == 0) ? Component.text(" ("): Component.empty());
+			lore.append(enchantmentName.appendSpace().append(enchantmentLevel));
+			lore.append((i != lastElementIndex) ? Component.text(", ") : Component.text(")"));
+		}
+
+		return lore.build().color(NamedTextColor.GOLD);
+	}
+
+	private static List<Pair<Enchantment, Integer>> getEnchantments(ItemStack itemStack) {
+		ItemMeta meta = itemStack.getItemMeta();
+		Map<Enchantment, Integer> enchantments = (meta instanceof EnchantmentStorageMeta storage) ?
+			storage.getStoredEnchants() : meta.getEnchants();
+
+		return enchantments.entrySet().stream().map(t -> Pair.of(t.getKey(), t.getValue())).toList();
+	}
+
+	private static String asRomanNumeral(int number) {
+		return switch (number) {
+			case 1 -> "I";
+			case 2 -> "II";
+			case 3 -> "III";
+			case 4 -> "IV";
+			case 5 -> "V";
+			case 6 -> "VI";
+			case 7 -> "VII";
+			case 8 -> "VIII";
+			case 9 -> "IX";
+			case 10 -> "X";
+
+			default -> String.valueOf(number);
+		};
+	}
+
+	private Component buyingFor(Locale locale, String price) {
+		return MINI_MESSAGE.deserialize(
+			this.get("display_buying_for", locale), Placeholder.component("price", Component.text(price))
+		);
+	}
+
+	private Component sellingFor(Locale locale, String price) {
+		return MINI_MESSAGE.deserialize(
+			this.get("display_selling_for", locale), Placeholder.component("price", Component.text(price))
+		);
+	}
+
+	private Component serverShopTitle(Locale locale) {
+		return Component.text(this.get("display_server_shop", locale));
+	}
+
+	private Component playerShopTitle(Locale locale, String owner) {
+		return MINI_MESSAGE.deserialize(
+			this.get("display_player_shop", locale), Placeholder.component("owner", Component.text(owner))
+		);
+	}
+
+	public Component shopCreated(Locale locale) {
+		return Component.text(this.get("shop_created", locale)).color(SUCCESS_COLOR);
+	}
+
+	public Component shopRemoved(Locale locale) {
+		return Component.text(this.get("shop_removed", locale)).color(SUCCESS_COLOR);
+	}
+
+	public Component noPermissionToRemove(Locale locale) {
+		return Component.text(this.get("no_permission", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component notLookingAtItemFrame(Locale locale) {
+		return Component.text(this.get("must_look_at_itemframe", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component filesReloaded(Locale locale) {
+		return Component.text(this.get("files_reloaded", locale)).color(SUCCESS_COLOR);
+	}
+
+	public Component townyNotShopPlot(Locale locale) {
+		return Component.text(this.get("towny_not_shop_plot", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component cannotAffordFee(Locale locale, String fee) {
+		return
+		MINI_MESSAGE.deserialize(
+			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee).decorate(TextDecoration.ITALIC))
+		).color(FAILURE_COLOR);
+	}
+
+	public Component shopNotFound(Locale locale) {
+		return Component.text(this.get("shop_not_found", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component shopCommandUsage(Locale locale) {
+		return Component.text(this.get("shop_command_usage", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component invalidShopContainer(Locale locale) {
+		return Component.text(this.get("invalid_container", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component emptyItemFrame(Locale locale) {
+		return Component.text(this.get("empty_itemframe", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component invalidAmount(Locale locale) {
+		return Component.text(this.get("invalid_amount", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component mustBuyOrSell(Locale locale) {
+		return Component.text(this.get("must_buy_or_sell", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component invalidPrice(Locale locale) {
+		return Component.text(this.get("invalid_price", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component boughtSuccesfully(Shop shop, Locale locale) {
+		return
+		MINI_MESSAGE.deserialize(
+			this.get("bought_succesfully", locale),
+			Placeholder.component("product", Component.translatable(shop.product())),
+			Placeholder.component("amount", Component.text(shop.product().getAmount())),
+			Placeholder.component("price", Component.text(formatter.apply(shop.buyPrice()))
+		)).color(SUCCESS_COLOR);
+	}
+
+	public Component soldSuccesfully(Shop shop, Locale locale) {
+		return
+		MINI_MESSAGE.deserialize(
+			this.get("sold_succesfully", locale),
+			Placeholder.component("product", Component.translatable(shop.product())),
+			Placeholder.component("amount", Component.text(shop.product().getAmount())),
+			Placeholder.component("price", Component.text(formatter.apply(shop.sellPrice()))
+		)).color(SUCCESS_COLOR);
+	}
+
+	public Component shopOnlyBuys(Locale locale) {
+		return Component.text(this.get("buy_only", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component shopOnlySells(Locale locale) {
+		return Component.text(this.get("sell_only", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component transactionUnknownFailure(Locale locale) {
+		return Component.text(this.get("transaction_unknown_failure", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component clientInsuffientFunds(Locale locale) {
+		return Component.text(this.get("client_no_funds", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component clientInsuffientSpace(Locale locale) {
+		return Component.text(this.get("client_no_space", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component clientInsuffientItems(Locale locale) {
+		return Component.text(this.get("client_no_item", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component shopInsuffientFunds(Locale locale) {
+		return Component.text(this.get("shop_no_funds", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component shopInsuffientSpace(Locale locale) {
+		return Component.text(this.get("shop_no_space", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component shopInsuffientItems(Locale locale) {
+		return Component.text(this.get("no_stock", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component buyPriceMustBeHigherThanSellPrice(Locale locale) {
+		return Component.text(this.get("buy_price_too_low", locale)).color(FAILURE_COLOR);
 	}
 
 }

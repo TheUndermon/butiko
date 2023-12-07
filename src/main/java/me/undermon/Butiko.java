@@ -2,7 +2,6 @@ package me.undermon;
 
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.slf4j.Logger;
 
 import me.undermon.commands.ShopTabExecutor;
 import me.undermon.komandilo.CommandTabExecutor;
@@ -22,7 +21,7 @@ public final class Butiko extends JavaPlugin {
 	public void onEnable() {
 		this.configuration = new Configuration(this);
 		this.economy = this.getEconomy();
-		Messages messages = new Messages(this);
+		Messages messages = new Messages(this, this.economy::format);
 
 		registerListeners(messages);
 
@@ -34,7 +33,7 @@ public final class Butiko extends JavaPlugin {
 	}
 
 	private void registerListeners(Messages messages) {
-		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.shopHandler, this.configuration, this.economy, messages), this);
+		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.shopHandler, messages), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(this.shopHandler), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(this.shopHandler), this);
 		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.configuration, this.economy, messages), this);
