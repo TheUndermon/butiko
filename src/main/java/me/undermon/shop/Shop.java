@@ -101,12 +101,12 @@ public abstract class Shop {
 			return Transaction.SELL_ONLY;
 		}
 
-		if (!economy.has(client, this.buyPrice)) {
-			return Transaction.CLIENT_INSUFFICIENT_FUNDS;
-		}
-
 		if (this.onStock() == 0) {
 			return Transaction.SHOP_INSUFFICIENT_STOCK;
+		}
+
+		if (!economy.has(client, this.buyPrice)) {
+			return Transaction.CLIENT_INSUFFICIENT_FUNDS;
 		}
 
 		if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
