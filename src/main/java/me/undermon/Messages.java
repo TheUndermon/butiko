@@ -29,21 +29,21 @@ public final class Messages extends LocalizedMessages {
 	private final DoubleFunction<String> formatter;
 
 	public Messages(Plugin plugin, DoubleFunction<String> formatter) {
-		super(plugin);
+		super(plugin, List.of());
 		this.formatter = formatter;
 	}
 
-	private Component buyPriceComponent(Shop shop, Locale locale) {
+	private Component buyPriceOrEmpty(Shop shop, Locale locale) {
 		return (shop.buyPrice() > 0) ?
 			this.buyingFor(locale, this.formatter.apply(shop.buyPrice())).color(NamedTextColor.RED) : Component.empty();
 	}
 
-	private Component sellPriceComponent(Shop shop, Locale locale) {
+	private Component sellPriceOrEmpty(Shop shop, Locale locale) {
 		return (shop.sellPrice() > 0) ? 
 			this.sellingFor(locale, formatter.apply(shop.sellPrice())).color(NamedTextColor.GREEN) : Component.empty();
 	}
 
-	private Component productComponent(Shop shop) {
+	private Component productWithAmountComponent(Shop shop) {
 		return Component.text(shop.product().getAmount()).
 			append(Component.text("x")).
 			color(NamedTextColor.GOLD).
@@ -51,26 +51,18 @@ public final class Messages extends LocalizedMessages {
 			append(Component.translatable(shop.product()));
 	}
 
-	private Component ownerComponent(Shop shop, Locale locale) {
-		if (shop.isServerOwned()) {
-			return this.serverShopTitle(locale).color(NamedTextColor.AQUA);
-		} else {
-			return this.playerShopTitle(locale, shop.owner().getName()).color(NamedTextColor.AQUA);
-		}
-	}
-
 	public Component shopDisplay(Shop shop, Locale locale) {
 		Builder display = Component.text();
 
 		display.
-		append(this.ownerComponent(shop, locale)).
+		append(Component.text(shop.owner().getName())).
 		append(DISPLAY_SEPARATOR).
-		append(this.productComponent(shop)).
+		append(this.productWithAmountComponent(shop)).
 		append(enchantmentsComponent(shop.product())).
 		append((shop.buyPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
-		append(buyPriceComponent(shop, locale)).
+		append(buyPriceOrEmpty(shop, locale)).
 		append((shop.sellPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
-		append(sellPriceComponent(shop, locale));
+		append(sellPriceOrEmpty(shop, locale));
 
 		return display.build();
 	}
@@ -120,23 +112,13 @@ public final class Messages extends LocalizedMessages {
 
 	private Component buyingFor(Locale locale, String price) {
 		return MINI_MESSAGE.deserialize(
-			this.get("display_buying_for", locale), Placeholder.component("price", Component.text(price))
+			this.get("buying_for", locale), Placeholder.component("price", Component.text(price))
 		);
 	}
 
 	private Component sellingFor(Locale locale, String price) {
 		return MINI_MESSAGE.deserialize(
-			this.get("display_selling_for", locale), Placeholder.component("price", Component.text(price))
-		);
-	}
-
-	private Component serverShopTitle(Locale locale) {
-		return Component.text(this.get("display_server_shop", locale));
-	}
-
-	private Component playerShopTitle(Locale locale, String owner) {
-		return MINI_MESSAGE.deserialize(
-			this.get("display_player_shop", locale), Placeholder.component("owner", Component.text(owner))
+			this.get("selling_for", locale), Placeholder.component("price", Component.text(price))
 		);
 	}
 
@@ -149,7 +131,7 @@ public final class Messages extends LocalizedMessages {
 	}
 
 	public Component noPermissionToRemove(Locale locale) {
-		return Component.text(this.get("no_permission", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("no_permission_remove", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component notLookingAtItemFrame(Locale locale) {

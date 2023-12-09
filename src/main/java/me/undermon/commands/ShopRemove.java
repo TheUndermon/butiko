@@ -30,7 +30,7 @@ final class ShopRemove extends Command {
 		Entity target = player.getTargetEntity(4);
 		
 		if (!(target instanceof ItemFrame)) {
-			player.sendMessage(this.messages.notLookingAtItemFrame(player.locale()));
+			player.sendMessage(this.messages.shopNotFound(player.locale()));
 
 			return;
 		}
