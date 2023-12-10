@@ -4,7 +4,6 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -25,20 +24,16 @@ public abstract class Shop {
 	protected final ItemFrame itemFrame;
 	protected final Double buyPrice;
 	protected final Double sellPrice;
-	protected final OfflinePlayer owner;
 	protected final ItemStack product;
-	protected final boolean isServerOwned;
 	private final Plugin plugin;
 
-	protected Shop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice, boolean isServerOwned) {
+	protected Shop(Plugin plugin, ItemFrame itemFrame, ItemStack product, double buyPrice, double sellPrice) {
 		this.itemFrame = Objects.requireNonNull(itemFrame);
 
 		this.plugin = plugin;
-		this.owner = owner;
 		this.product = product;
 		this.buyPrice = buyPrice;
 		this.sellPrice = sellPrice;
-		this.isServerOwned = isServerOwned;
 	}
 
 	public enum Transaction {
@@ -61,10 +56,6 @@ public abstract class Shop {
 
 	ItemFrame getItemFrame() {
 		return itemFrame;
-	}
-
-	public boolean isServerOwned() {
-		return this.isServerOwned;
 	}
 
 	protected abstract boolean hasValidHoldingBlock();
@@ -151,10 +142,6 @@ public abstract class Shop {
 		return this.sellPrice;
 	}
 
-	public final OfflinePlayer owner() {
-		return this.owner;
-	}
-
 	public final ItemStack product() {
 		return new ItemStack(this.product);
 	}
@@ -189,19 +176,6 @@ public abstract class Shop {
 
 	static Block getBlockHolding(ItemFrame itemframe) {
 		return itemframe.getWorld().getBlockAt(itemframe.getLocation()).getRelative(itemframe.getAttachedFace());
-	}
-
-	@Override
-	public String toString() {
-		return 
-			"Shop [product=" + product.getType() +
-			", amount=" + this.product.getAmount() +
-			", buyPrice=" + buyPrice +
-			", sellPrice=" +sellPrice +
-			", owner=" + owner.getName() +
-			", isServerOwned=" + isServerOwned +
-			", itemframe=" + itemFrame.getUniqueId() +
-			"]";
 	}
 
 }

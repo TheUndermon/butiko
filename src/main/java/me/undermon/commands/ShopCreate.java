@@ -27,7 +27,6 @@ final class ShopCreate extends Command {
 	private Economy economy;
 	private Configuration configuration;
 	private ShopHandler shopHandler;
-	private boolean townyIsPresent;
 
 	class MalformedAmountException extends RuntimeException {}
 
@@ -51,14 +50,13 @@ final class ShopCreate extends Command {
 
 	class IllegalStorageException extends RuntimeException {}
 
-	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration, boolean townyIsPresent) {
+	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration) {
 		super("create");
 		this.shopHandler = shopHandler;
 
 		this.messages = messages;
 		this.economy = economy;
 		this.configuration = configuration;
-		this.townyIsPresent = townyIsPresent;
 
 		this.addFlag(BUY);
 		this.addFlag(SELL);
@@ -99,7 +97,7 @@ final class ShopCreate extends Command {
 			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
 
 			if (isServerShop) {
-				this.shopHandler.createServerShop(itemFrame, player, amount, buyPrice, sellPrice);
+				this.shopHandler.createServerShop(itemFrame, amount, buyPrice, sellPrice);
 			} else {
 				this.createPlayerShop(player, itemFrame, amount, buyPrice, sellPrice);
 			}

@@ -18,10 +18,13 @@ import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
-final class PlayerShop extends Shop {
+public final class PlayerShop extends Shop {
+
+	private final OfflinePlayer owner;
 
 	protected PlayerShop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice) {
-		super(plugin, itemFrame, owner, product, buyPrice, sellPrice, false);
+		super(plugin, itemFrame, product, buyPrice, sellPrice);
+		this.owner = owner;
 	}
 
 	private Inventory getInventory() {
@@ -50,6 +53,10 @@ final class PlayerShop extends Shop {
 
 	private static boolean isAllowedContainer(Container container) {
 		return container instanceof Chest || container instanceof Barrel || container instanceof ShulkerBox;
+	}
+
+	public final OfflinePlayer owner() {
+		return this.owner;
 	}
 
 	@Override

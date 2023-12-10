@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import me.undermon.Messages;
 import me.undermon.komandilo.Command;
 import me.undermon.komandilo.Inputs;
+import me.undermon.shop.PlayerShop;
 import me.undermon.shop.Shop;
 import me.undermon.shop.ShopHandler;
 
@@ -43,20 +44,23 @@ final class ShopRemove extends Command {
 			return;
 		}
 
-		Shop shop = possibleShop.get();
+		boolean success;
 
-		boolean isOwner = player.getUniqueId().equals(shop.owner().getUniqueId());
-
-		boolean isRemovingOwnNormalShop = isOwner && !shop.isServerOwned();
-		boolean isRemovingOtherAndHasPerm = !isOwner && Permissions.REMOVE_OTHER_PLAYER_SHOP.has(sender);
-		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(player);
-
-		if (isRemovingOwnNormalShop || isRemovingOtherAndHasPerm || isRemovingServerShopAndHasPerm) {
-			shopHandler.remove(shop);
+		if (possibleShop.get() instanceof PlayerShop playerShop) {
+			boolean isOwner = player.getUniqueId().equals(playerShop.owner().getUniqueId());
 			
+			success = isOwner || Permissions.REMOVE_OTHER_PLAYER_SHOP.has(sender);
+		} else {
+			success =  Permissions.CREATE_SERVER_SHOP.has(player);
+		}
+
+		if (success) {
 			player.sendMessage(this.messages.shopRemoved(player.locale()));
+			this.shopHandler.remove(possibleShop.get());
+			
 		} else {
 			player.sendMessage(this.messages.noPermissionToRemove(player.locale()));
+
 		}
 	}
 

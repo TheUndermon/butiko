@@ -25,7 +25,7 @@ public final class Butiko extends JavaPlugin {
 
 		registerListeners(messages);
 
-		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy, this.hasTowny());
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy);
 
 
 		this.getCommand("shop").setExecutor(shopCommand);
@@ -37,10 +37,6 @@ public final class Butiko extends JavaPlugin {
 		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(this.shopHandler), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(this.shopHandler), this);
 		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.economy, messages), this);
-	}
-
-	private boolean hasTowny() {
-		return this.getServer().getPluginManager().getPlugin("Towny") != null;
 	}
 
 	private Economy getEconomy() {

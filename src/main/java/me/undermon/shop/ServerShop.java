@@ -10,10 +10,10 @@ import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
-final class ServerShop extends Shop {
+public final class ServerShop extends Shop {
 
-	protected ServerShop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice) {
-		super(plugin, itemFrame, owner, product, buyPrice, sellPrice, true);
+	protected ServerShop(Plugin plugin, ItemFrame itemFrame, ItemStack product, double buyPrice, double sellPrice) {
+		super(plugin, itemFrame, product, buyPrice, sellPrice);
 	}
 
 	@Override
