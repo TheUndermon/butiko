@@ -147,10 +147,6 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("files_reloaded", locale)).color(SUCCESS_COLOR);
 	}
 
-	public Component townyNotShopPlot(Locale locale) {
-		return Component.text(this.get("towny_not_shop_plot", locale)).color(FAILURE_COLOR);
-	}
-
 	public Component cannotAffordFee(Locale locale, String fee) {
 		return
 		MINI_MESSAGE.deserialize(

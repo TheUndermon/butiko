@@ -6,8 +6,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
-import com.palmergames.bukkit.towny.utils.ShopPlotUtil;
-
 import me.undermon.Configuration;
 import me.undermon.Messages;
 import me.undermon.komandilo.Command;
@@ -42,8 +40,6 @@ final class ShopCreate extends Command {
 	class InfiniteMoneyGenerationException extends RuntimeException {}
 	
 	class CannotAffordShopException extends RuntimeException {}
-
-	class IllegalLocationException extends RuntimeException {}
 
 	class DuplicatedShopException extends RuntimeException {}
 
@@ -119,9 +115,6 @@ final class ShopCreate extends Command {
 		} catch (CannotAffordShopException e) {
 			message = this.messages.cannotAffordFee(player.locale(), this.economy.format(this.configuration.getCreateFee()));
 
-		} catch (IllegalLocationException e) {
-			message = this.messages.townyNotShopPlot(player.locale());
-
 		} catch (IllegalStorageException e) {
 			/*
 			 * Server shops only requires a solid holding block, this would give the wrong
@@ -164,12 +157,6 @@ final class ShopCreate extends Command {
 	}
 
 	private void createPlayerShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-
-		if (this.townyIsPresent && this.configuration.townyOnlyInShopPlots()) {
-			if (!ShopPlotUtil.doesPlayerHaveAbilityToEditShopPlot(player, itemFrame.getLocation())) {
-				throw new IllegalLocationException();
-			}
-		}
 
 		if (!Permissions.NO_CREATION_FEE.has(player)) {
 			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreateFee());
