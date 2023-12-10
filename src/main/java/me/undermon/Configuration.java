@@ -15,18 +15,6 @@ public class Configuration {
 		this.plugin.reloadConfig();
 	}
 
-	public String getNormalShopDisplayMessage() {
-		return this.plugin.getConfig().getString("normal-shop-display");
-	}
-
-	public String getAdminShopDisplayMessage() {
-		return this.plugin.getConfig().getString("admin-shop-display");
-	}
-
-	public boolean isButtonsReversed() {
-		return this.plugin.getConfig().getBoolean("reverse-buttons");
-	}
-
 	public double getCreateFee() {
 		return this.plugin.getConfig().getDouble("create-fee");
 	}

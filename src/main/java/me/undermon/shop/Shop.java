@@ -11,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-import me.undermon.shop.exceptions.IllegalStorageException;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.milkbowl.vault.economy.Economy;
@@ -92,9 +91,9 @@ public abstract class Shop {
 		}
 	}
 
-	public final Transaction buy(Player client, Economy economy) throws IllegalStorageException {
+	public final Transaction buy(Player client, Economy economy)  {
 		if (!this.isValid()) {
-			throw new IllegalStorageException();
+			return Transaction.SHOP_INSUFFICIENT_STOCK;
 		}
 
 		if (this.buyPrice() == 0) {
@@ -122,9 +121,9 @@ public abstract class Shop {
 		return response;
 	}
 
-	public final Transaction sell(Player client, Economy economy) throws IllegalStorageException {
+	public final Transaction sell(Player client, Economy economy) throws IllegalShopException {
 		if (!this.isValid()) {
-			throw new IllegalStorageException();
+			throw new IllegalShopException();
 		}
 
 		if (this.sellPrice == 0) {
@@ -204,7 +203,5 @@ public abstract class Shop {
 			", itemframe=" + itemFrame.getUniqueId() +
 			"]";
 	}
-
-	
 
 }

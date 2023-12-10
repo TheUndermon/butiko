@@ -3,9 +3,10 @@ package me.undermon;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.DoubleFunction;
 
-import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
@@ -46,23 +47,29 @@ public final class Messages extends LocalizedMessages {
 	private Component productWithAmountComponent(Shop shop) {
 		return Component.text(shop.product().getAmount()).
 			append(Component.text("x")).
-			color(NamedTextColor.GOLD).
 			appendSpace().
-			append(Component.translatable(shop.product()));
+			append(Component.translatable(shop.product())).
+			color(NamedTextColor.GOLD);
+	}
+
+	private Component shopOwnerComponent(Shop shop) {
+		boolean shouldBeShown = !shop.isServerOwned();
+		Component owner = shouldBeShown ? Component.text(shop.owner().getName()) : Component.empty();
+
+		return owner.append(shouldBeShown ? DISPLAY_SEPARATOR : Component.empty()).color(NamedTextColor.AQUA);
 	}
 
 	public Component shopDisplay(Shop shop, Locale locale) {
 		Builder display = Component.text();
 
 		display.
-		append(Component.text(shop.owner().getName())).
-		append(DISPLAY_SEPARATOR).
+		append(this.shopOwnerComponent(shop)).
 		append(this.productWithAmountComponent(shop)).
 		append(enchantmentsComponent(shop.product())).
-		append((shop.buyPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
-		append(buyPriceOrEmpty(shop, locale)).
-		append((shop.sellPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
-		append(sellPriceOrEmpty(shop, locale));
+		append(DISPLAY_SEPARATOR).
+		append(this.sellPriceOrEmpty(shop, locale)).
+		append((shop.buyPrice() > 0 && shop.sellPrice() > 0) ? DISPLAY_SEPARATOR : Component.empty()).
+		append(this.buyPriceOrEmpty(shop, locale));
 
 		return display.build();
 	}
@@ -73,27 +80,25 @@ public final class Messages extends LocalizedMessages {
 		
 		for (int i = 0; i < enchantments.size(); i++) {
 			Component enchantmentName = Component.translatable(enchantments.get(i).getKey());
-			Component enchantmentLevel = Component.text(asRomanNumeral(enchantments.get(i).getValue()));
-
-			int lastElementIndex = enchantments.size() - 1;
+			Component enchantmentLevel = Component.text(toRomanNumeral(enchantments.get(i).getValue()));
 
 			lore.append((i == 0) ? Component.text(" ("): Component.empty());
 			lore.append(enchantmentName.appendSpace().append(enchantmentLevel));
-			lore.append((i != lastElementIndex) ? Component.text(", ") : Component.text(")"));
+			lore.append((i != enchantments.size() - 1) ? Component.text(", ") : Component.text(")"));
 		}
 
 		return lore.build().color(NamedTextColor.GOLD);
 	}
 
-	private static List<Pair<Enchantment, Integer>> getEnchantments(ItemStack itemStack) {
+	private static List<Entry<Enchantment, Integer>> getEnchantments(ItemStack itemStack) {
 		ItemMeta meta = itemStack.getItemMeta();
 		Map<Enchantment, Integer> enchantments = (meta instanceof EnchantmentStorageMeta storage) ?
 			storage.getStoredEnchants() : meta.getEnchants();
 
-		return enchantments.entrySet().stream().map(t -> Pair.of(t.getKey(), t.getValue())).toList();
+		return enchantments.entrySet().stream().toList();
 	}
 
-	private static String asRomanNumeral(int number) {
+	private static String toRomanNumeral(int number) {
 		return switch (number) {
 			case 1 -> "I";
 			case 2 -> "II";
@@ -153,32 +158,38 @@ public final class Messages extends LocalizedMessages {
 		).color(FAILURE_COLOR);
 	}
 
-	public Component shopNotFound(Locale locale) {
-		return Component.text(this.get("shop_not_found", locale)).color(FAILURE_COLOR);
+	public Component mustLookAtShop(Locale locale) {
+		return Component.text(this.get("must_look_at_shop", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopCommandUsage(Locale locale) {
 		return Component.text(this.get("shop_command_usage", locale)).color(FAILURE_COLOR);
 	}
 
-	public Component invalidShopContainer(Locale locale) {
-		return Component.text(this.get("invalid_container", locale)).color(FAILURE_COLOR);
+	public Component containerNotAllowed(Locale locale) {
+		return
+		MINI_MESSAGE.deserialize(
+			this.get("container_not_allowed", locale),
+			Placeholder.component("chest", Component.translatable(Material.CHEST)),
+			Placeholder.component("barrel", Component.translatable(Material.BARREL)),
+			Placeholder.component("shulkerbox", Component.translatable(Material.SHULKER_BOX))
+		).color(FAILURE_COLOR);
 	}
 
 	public Component emptyItemFrame(Locale locale) {
 		return Component.text(this.get("empty_itemframe", locale)).color(FAILURE_COLOR);
 	}
 
-	public Component invalidAmount(Locale locale) {
-		return Component.text(this.get("invalid_amount", locale)).color(FAILURE_COLOR);
+	public Component amountNotNumber(Locale locale) {
+		return Component.text(this.get("amount_not_number", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component mustBuyOrSell(Locale locale) {
 		return Component.text(this.get("must_buy_or_sell", locale)).color(FAILURE_COLOR);
 	}
 
-	public Component invalidPrice(Locale locale) {
-		return Component.text(this.get("invalid_price", locale)).color(FAILURE_COLOR);
+	public Component priceNotAllowed(Locale locale) {
+		return Component.text(this.get("price_not_allowed", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component boughtSuccesfully(Shop shop, Locale locale) {
@@ -209,32 +220,32 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("sell_only", locale)).color(FAILURE_COLOR);
 	}
 
-	public Component transactionUnknownFailure(Locale locale) {
-		return Component.text(this.get("transaction_unknown_failure", locale)).color(FAILURE_COLOR);
+	public Component transactionFailed(Locale locale) {
+		return Component.text(this.get("transaction_failed", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientFunds(Locale locale) {
-		return Component.text(this.get("client_no_funds", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("client_insufficient_funds", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientSpace(Locale locale) {
-		return Component.text(this.get("client_no_space", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("client_insufficient_space", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientItems(Locale locale) {
-		return Component.text(this.get("client_no_item", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("client_insufficient_items", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientFunds(Locale locale) {
-		return Component.text(this.get("shop_no_funds", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("shop_insufficient_funds", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientSpace(Locale locale) {
-		return Component.text(this.get("shop_no_space", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("shop_insufficient_space", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientItems(Locale locale) {
-		return Component.text(this.get("no_stock", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get("shop_insufficient_items", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component buyPriceMustBeHigherThanSellPrice(Locale locale) {

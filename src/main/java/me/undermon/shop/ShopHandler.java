@@ -21,12 +21,6 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
-import me.undermon.shop.exceptions.DuplicatedShopException;
-import me.undermon.shop.exceptions.EmptyItemFrameException;
-import me.undermon.shop.exceptions.IllegalAmountException;
-import me.undermon.shop.exceptions.IllegalPriceException;
-import me.undermon.shop.exceptions.IllegalStorageException;
-
 public final class ShopHandler {
 	private final Plugin plugin;
 	private static final Map<UUID, Shop> SHOPS_CACHE = new HashMap<>();
@@ -61,8 +55,16 @@ public final class ShopHandler {
 		return this.createShop(itemFrame, owner, amount, buyPrice, sellPrice, false);
 	}
 
+	public boolean hasValidContainerPlayerShop(ItemFrame itemFrame) {
+		return PlayerShop.isHolderBlockValid(itemFrame);
+	}
+
 	public Shop createServerShop(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice) {
 		return this.createShop(itemFrame, owner, amount, buyPrice, sellPrice, true);
+	}
+
+	public boolean hasValidContainerServerShop(ItemFrame itemFrame) {
+		return ServerShop.isHolderBlockValid(itemFrame);
 	}
 
 	private Shop createShop(ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice, boolean isServerOwned) {
@@ -75,15 +77,15 @@ public final class ShopHandler {
 		boolean hasValidHoldingBlock = (isServerOwned) ? ServerShop.isHolderBlockValid(itemFrame) : PlayerShop.isHolderBlockValid(itemFrame);
 
 		if (!hasItemInItemframe) {
-			throw new EmptyItemFrameException();
+			throw new IllegalShopException("Itemframe must contain an item");
 		} else if (!hasValidHoldingBlock) {
-			throw new IllegalStorageException();
+			throw new IllegalShopException("Block holding itemframe is not valid");
 		} else if (!pricesArePositive) {
-			throw new IllegalPriceException();
+			throw new IllegalShopException("Prices must be positive");
 		} else if (!isValidAmount) {
-			throw new IllegalAmountException();
+			throw new IllegalShopException("Amount is not valid");
 		} else if (this.getShop(itemFrame).isPresent()) {
-			throw new DuplicatedShopException();
+			throw new IllegalShopException("Itemframe is already a shop");
 		} else {
 			this.writeData(itemFrame, owner, amount, buyPrice, sellPrice, isServerOwned);
 			

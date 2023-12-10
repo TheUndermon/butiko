@@ -36,7 +36,7 @@ public final class Butiko extends JavaPlugin {
 		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.shopHandler, messages), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(this.shopHandler), this);
 		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(this.shopHandler), this);
-		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.configuration, this.economy, messages), this);
+		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.economy, messages), this);
 	}
 
 	private boolean hasTowny() {

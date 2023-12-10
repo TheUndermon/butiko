@@ -1,5 +1,6 @@
 package me.undermon.commands;
 
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
@@ -12,10 +13,6 @@ import me.undermon.Messages;
 import me.undermon.komandilo.Command;
 import me.undermon.komandilo.Inputs;
 import me.undermon.shop.ShopHandler;
-import me.undermon.shop.exceptions.EmptyItemFrameException;
-import me.undermon.shop.exceptions.IllegalAmountException;
-import me.undermon.shop.exceptions.IllegalPriceException;
-import me.undermon.shop.exceptions.IllegalStorageException;
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -48,6 +45,16 @@ final class ShopCreate extends Command {
 
 	class IllegalLocationException extends RuntimeException {}
 
+	class DuplicatedShopException extends RuntimeException {}
+
+	class EmptyItemFrameException extends RuntimeException {}
+
+	class IllegalAmountException extends RuntimeException {}
+
+	class IllegalPriceException extends RuntimeException {}
+
+	class IllegalStorageException extends RuntimeException {}
+
 	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration, boolean townyIsPresent) {
 		super("create");
 		this.shopHandler = shopHandler;
@@ -76,16 +83,22 @@ final class ShopCreate extends Command {
 		Component message;
 
 		try {
-			itemFrame = this.getItemFrameBeingLookedAt(player);
-			amount = this.parseAmount(inputs);
-			buyPrice = this.parsePrice(inputs.getFlag(BUY).orElse("0"));
-			sellPrice = this.parsePrice(inputs.getFlag(SELL).orElse("0"));
+			itemFrame = this.getItemFrameBeingLookedAtOrThrow(player);
+
+			this.hasValidContainerOrThrow(itemFrame, isServerShop);
+			this.itemFrameHasItemOrThrow(itemFrame);
+
+			amount = this.parseAmountOrThrow(inputs);
+
+			if (amount <= 0 || amount > itemFrame.getItem().getMaxStackSize()) {
+				amount = itemFrame.getItem().getMaxStackSize();
+			}
+
+			buyPrice = this.parsePriceOrThrow(inputs.getFlag(BUY).orElse("0"));
+			sellPrice = this.parsePriceOrThrow(inputs.getFlag(SELL).orElse("0"));
 
 			this.validPricesOrThrow(buyPrice, sellPrice);
 
-			if (amount == 0) {
-				amount = itemFrame.getItem().getMaxStackSize();
-			}
 
 			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
 
@@ -110,16 +123,21 @@ final class ShopCreate extends Command {
 			message = this.messages.townyNotShopPlot(player.locale());
 
 		} catch (IllegalStorageException e) {
-			message = this.messages.invalidShopContainer(player.locale());
+			/*
+			 * Server shops only requires a solid holding block, this would give the wrong
+			 * information to the caller, but due to the low chance of creating a server shop 
+			 * on a floting itemframe, this a problem that can be ignored for the sack of simplicity
+			 */
+			message = this.messages.containerNotAllowed(player.locale());
 
 		} catch (MalformedAmountException | IllegalAmountException e) {
-			message = this.messages.invalidAmount(player.locale());
+			message = this.messages.amountNotNumber(player.locale());
 
 		} catch (NotBuyingOrSellingException e) {
 			message = this.messages.mustBuyOrSell(player.locale());
 
 		} catch (MalformedPriceException | IllegalPriceException e) {
-			message = this.messages.invalidPrice(player.locale());
+			message = this.messages.priceNotAllowed(player.locale());
 
 		} catch (InfiniteMoneyGenerationException e) {
 			message = this.messages.buyPriceMustBeHigherThanSellPrice(player.locale());
@@ -127,6 +145,22 @@ final class ShopCreate extends Command {
 		}
 		
 		sender.sendMessage(message);
+	}
+
+	private void itemFrameHasItemOrThrow(ItemFrame itemFrame) {
+		if (itemFrame.getItem().getType() == Material.AIR) {
+			throw new EmptyItemFrameException();
+		}
+	}
+
+	private void hasValidContainerOrThrow(ItemFrame itemFrame, boolean isServerShop) {
+		if (isServerShop && !this.shopHandler.hasValidContainerServerShop(itemFrame)) {
+			throw new IllegalStorageException();
+		}
+
+		if (!isServerShop && !this.shopHandler.hasValidContainerPlayerShop(itemFrame)) {
+			throw new IllegalStorageException();
+		}
 	}
 
 	private void createPlayerShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
@@ -154,12 +188,16 @@ final class ShopCreate extends Command {
 			throw new NotBuyingOrSellingException();
 		}
 
-		if (buyPrice != 0 && buyPrice < sellPrice) {
+		if (buyPrice < 0 || sellPrice < 0) {
+			throw new IllegalPriceException();
+		}
+
+		if (buyPrice != 0 && buyPrice <= sellPrice) {
 			throw new InfiniteMoneyGenerationException();
 		}
 	}
 
-	private ItemFrame getItemFrameBeingLookedAt(Player player) {
+	private ItemFrame getItemFrameBeingLookedAtOrThrow(Player player) {
 		Entity targetEntity = player.getTargetEntity(4);
 
 		if (targetEntity != null && targetEntity instanceof ItemFrame itemFrame) {
@@ -169,7 +207,7 @@ final class ShopCreate extends Command {
 		}
 	}
 
-	private int parseAmount(Inputs inputs) {
+	private int parseAmountOrThrow(Inputs inputs) {
 		try {
 			return Integer.parseInt(inputs.getFlag(AMOUNT).orElse("0"));
 		} catch (NumberFormatException e) {
@@ -177,7 +215,7 @@ final class ShopCreate extends Command {
 		}
 	}
 
-	private double parsePrice(String price) {
+	private double parsePriceOrThrow(String price) {
 		try {
 			return Double.parseDouble(price.replace(",", "."));
 		} catch (NumberFormatException e) {

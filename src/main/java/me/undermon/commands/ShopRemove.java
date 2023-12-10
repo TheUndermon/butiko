@@ -30,7 +30,7 @@ final class ShopRemove extends Command {
 		Entity target = player.getTargetEntity(4);
 		
 		if (!(target instanceof ItemFrame)) {
-			player.sendMessage(this.messages.shopNotFound(player.locale()));
+			player.sendMessage(this.messages.mustLookAtShop(player.locale()));
 
 			return;
 		}
@@ -38,7 +38,7 @@ final class ShopRemove extends Command {
 		Optional<Shop> possibleShop = this.shopHandler.getShop((ItemFrame) target);
 
 		if (possibleShop.isEmpty()) {
-			player.sendMessage(this.messages.shopNotFound(player.locale()));
+			player.sendMessage(this.messages.mustLookAtShop(player.locale()));
 
 			return;
 		}
@@ -49,7 +49,7 @@ final class ShopRemove extends Command {
 
 		boolean isRemovingOwnNormalShop = isOwner && !shop.isServerOwned();
 		boolean isRemovingOtherAndHasPerm = !isOwner && Permissions.REMOVE_OTHER_PLAYER_SHOP.has(sender);
-		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(target);
+		boolean isRemovingServerShopAndHasPerm = shop.isServerOwned() && Permissions.CREATE_SERVER_SHOP.has(player);
 
 		if (isRemovingOwnNormalShop || isRemovingOtherAndHasPerm || isRemovingServerShopAndHasPerm) {
 			shopHandler.remove(shop);
