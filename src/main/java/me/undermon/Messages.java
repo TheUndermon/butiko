@@ -152,7 +152,7 @@ public final class Messages extends LocalizedMessages {
 	public Component cannotAffordFee(Locale locale, String fee) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee).decorate(TextDecoration.ITALIC))
+			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee))
 		).color(FAILURE_COLOR);
 	}
 
