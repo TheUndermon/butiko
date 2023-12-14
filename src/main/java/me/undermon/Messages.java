@@ -19,7 +19,6 @@ import me.undermon.undrlib.LocalizedMessages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
@@ -129,6 +128,12 @@ public final class Messages extends LocalizedMessages {
 		);
 	}
 
+	public Component shopCreatedWithFee(Locale locale, String fee) {
+		return MINI_MESSAGE.deserialize(
+			this.get("shop_created_fee", locale), Placeholder.component("fee", Component.text(fee))
+		).color(SUCCESS_COLOR);
+	}
+
 	public Component shopCreated(Locale locale) {
 		return Component.text(this.get("shop_created", locale)).color(SUCCESS_COLOR);
 	}
@@ -152,7 +157,7 @@ public final class Messages extends LocalizedMessages {
 	public Component cannotAffordFee(Locale locale, String fee) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee).decorate(TextDecoration.ITALIC))
+			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee))
 		).color(FAILURE_COLOR);
 	}
 
