@@ -128,6 +128,12 @@ public final class Messages extends LocalizedMessages {
 		);
 	}
 
+	public Component shopCreatedWithFee(Locale locale, String fee) {
+		return MINI_MESSAGE.deserialize(
+			this.get("shop_created_fee", locale), Placeholder.component("fee", Component.text(fee))
+		).color(SUCCESS_COLOR);
+	}
+
 	public Component shopCreated(Locale locale) {
 		return Component.text(this.get("shop_created", locale)).color(SUCCESS_COLOR);
 	}

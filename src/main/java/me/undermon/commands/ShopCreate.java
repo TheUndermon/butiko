@@ -97,15 +97,17 @@ final class ShopCreate extends Command {
 
 			this.validPricesOrThrow(buyPrice, sellPrice);
 
-
-
 			if (isServerShop) {
 				this.shopHandler.createServerShop(itemFrame, amount, buyPrice, sellPrice);
 			} else {
 				this.createPlayerShop(player, itemFrame, amount, buyPrice, sellPrice);
 			}
 
-			message = this.messages.shopCreated(player.locale());
+			if (this.configuration.getCreateFee() > 0 && !Permissions.NO_CREATION_FEE.has(player)) {
+				message = this.messages.shopCreatedWithFee(player.locale(), this.economy.format(this.configuration.getCreateFee()));
+			} else {
+				message = this.messages.shopCreated(player.locale());
+			}
 	
 		} catch (NotLookingAtItemFrameException e) {
 			message = this.messages.notLookingAtItemFrame(player.locale());
