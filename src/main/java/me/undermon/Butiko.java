@@ -1,5 +1,7 @@
 package me.undermon;
 
+import org.bstats.bukkit.Metrics;
+import org.bstats.charts.SimplePie;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -13,6 +15,8 @@ import me.undermon.shop.ShopHandler;
 import net.milkbowl.vault.economy.Economy;
 
 public final class Butiko extends JavaPlugin {
+	private static final int BSTATS_ID = 19924;
+
 	private Configuration configuration;
 	private Economy economy;
 	private ShopHandler shopHandler = new ShopHandler(this);
@@ -30,6 +34,14 @@ public final class Butiko extends JavaPlugin {
 
 		this.getCommand("shop").setExecutor(shopCommand);
 		this.getCommand("shop").setTabCompleter(shopCommand);
+
+		this.startMetrics();
+	}
+
+	private void startMetrics() {
+		Metrics metrics = new Metrics(this, BSTATS_ID);
+
+		metrics.addCustomChart(new SimplePie("hasCreationFee", () -> Boolean.toString(this.configuration.getCreateFee() > 0)));
 	}
 
 	private void registerListeners(Messages messages) {

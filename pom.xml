@@ -53,6 +53,13 @@
 			<artifactId>undrlib</artifactId>
 			<version>0.1.0</version>
 		</dependency>
+
+		<dependency>
+			<groupId>org.bstats</groupId>
+			<artifactId>bstats-bukkit</artifactId>
+			<version>3.0.2</version>
+			<scope>compile</scope>
+		</dependency>
 	</dependencies>
 	
 	<build>
@@ -76,6 +83,12 @@
 				<version>3.5.0</version>
 				<configuration>
 					<dependencyReducedPomLocation>${project.build.directory}/dependency-reduced-pom.xml</dependencyReducedPomLocation>
+					<relocations>
+						<relocation>
+							<pattern>org.bstats</pattern>
+							<shadedPattern>me.undermon</shadedPattern>
+						</relocation>
+					</relocations>
 				</configuration>
 				<executions>
 					<execution>
