@@ -19,7 +19,6 @@ import me.undermon.undrlib.LocalizedMessages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
@@ -143,6 +142,10 @@ public final class Messages extends LocalizedMessages {
 
 	public Component notLookingAtItemFrame(Locale locale) {
 		return Component.text(this.get("must_look_at_itemframe", locale)).color(FAILURE_COLOR);
+	}
+
+	public Component duplicatedShop(Locale locale) {
+		return Component.text(this.get("duplicated_shop", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component filesReloaded(Locale locale) {

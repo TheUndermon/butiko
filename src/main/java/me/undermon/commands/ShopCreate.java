@@ -78,6 +78,10 @@ final class ShopCreate extends Command {
 
 		try {
 			itemFrame = this.getItemFrameBeingLookedAtOrThrow(player);
+			
+			if (this.shopHandler.getShop(itemFrame).isPresent()) {
+				throw new DuplicatedShopException();
+			}
 
 			this.hasValidContainerOrThrow(itemFrame, isServerShop);
 			this.itemFrameHasItemOrThrow(itemFrame);
@@ -94,7 +98,6 @@ final class ShopCreate extends Command {
 			this.validPricesOrThrow(buyPrice, sellPrice);
 
 
-			this.shopHandler.getShop(itemFrame).ifPresent(shop -> this.shopHandler.remove(shop));
 
 			if (isServerShop) {
 				this.shopHandler.createServerShop(itemFrame, amount, buyPrice, sellPrice);
@@ -106,6 +109,9 @@ final class ShopCreate extends Command {
 	
 		} catch (NotLookingAtItemFrameException e) {
 			message = this.messages.notLookingAtItemFrame(player.locale());
+
+		} catch (DuplicatedShopException e) {
+			message = this.messages.duplicatedShop(player.locale());
 
 		} catch (EmptyItemFrameException e) {
 			message = this.messages.emptyItemFrame(player.locale());
