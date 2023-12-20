@@ -1,6 +1,7 @@
 package me.undermon;
 
 import org.bukkit.plugin.Plugin;
+import org.joml.Math;
 
 public class Configuration {
 	private Plugin plugin;
@@ -16,7 +17,7 @@ public class Configuration {
 	}
 
 	public double getCreateFee() {
-		return this.plugin.getConfig().getDouble("create-fee");
+		return Math.abs(this.plugin.getConfig().getDouble("create-fee")); 
 	}
 
 }
