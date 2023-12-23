@@ -2,7 +2,7 @@ package me.undermon;
 
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
-import org.bukkit.plugin.PluginManager;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.undermon.commands.ShopTabExecutor;
@@ -19,18 +19,26 @@ public final class Butiko extends JavaPlugin {
 
 	private Configuration configuration;
 	private Economy economy;
+	private Messages messages;
 	private ShopHandler shopHandler = new ShopHandler(this);
-
+	
 	@Override
 	public void onEnable() {
-		this.configuration = new Configuration(this);
+		
 		this.economy = this.getEconomy();
-		Messages messages = new Messages(this, this.economy::format);
 
-		registerListeners(messages);
+		if (this.economy == null) {
+			this.getLogger().severe("No economy plugin found.");
+			this.getServer().getPluginManager().disablePlugin(this);
+			
+			return;
+		}
+	
+		this.messages = new Messages(this, this.economy::format);
+		this.configuration = new Configuration(this);
+		this.registerListeners();
 
-		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, configuration, messages, economy);
-
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, this.configuration, this.messages, this.economy);
 
 		this.getCommand("shop").setExecutor(shopCommand);
 		this.getCommand("shop").setTabCompleter(shopCommand);
@@ -41,36 +49,28 @@ public final class Butiko extends JavaPlugin {
 	private void startMetrics() {
 		Metrics metrics = new Metrics(this, BSTATS_ID);
 
-		metrics.addCustomChart(new SimplePie("hasCreationFee", () -> Boolean.toString(this.configuration.getCreateFee() > 0)));
+		metrics.addCustomChart(
+			new SimplePie("hasCreationFee",
+			() -> Boolean.toString(this.configuration.getCreateFee() > 0))
+		);
 	}
 
-	private void registerListeners(Messages messages) {
-		this.getServer().getPluginManager().registerEvents(new PlayerViewShop(this.shopHandler, messages), this);
-		this.getServer().getPluginManager().registerEvents(new ShopFrameLoadsOrUnloads(this.shopHandler), this);
-		this.getServer().getPluginManager().registerEvents(new ShopFrameDestroyed(this.shopHandler), this);
-		this.getServer().getPluginManager().registerEvents(new PlayerTransacation(this.shopHandler, this.economy, messages), this);
+	private void registerListeners() {
+		Listener[] listeners = new Listener[] {
+			new PlayerViewShop(this.shopHandler, this.messages),
+			new ShopFrameLoadsOrUnloads(this.shopHandler),
+			new ShopFrameDestroyed(this.shopHandler),
+			new PlayerTransacation(this.shopHandler, this.economy, this.messages)
+		};
+
+		for (Listener listener : listeners) {
+			this.getServer().getPluginManager().registerEvents(listener, this);
+		}
 	}
 
 	private Economy getEconomy() {
-		PluginManager pluginManager = this.getServer().getPluginManager();
+		var serviceProvider = this.getServer().getServicesManager().getRegistration(Economy.class);
 
-		if (pluginManager.getPlugin("Vault") == null) {
-			this.getLogger().severe("Dependency Vault not found. Disabling plugin.");
-			pluginManager.disablePlugin(this);
-
-			return null;
-		} else {
-			var serviceProvider = this.getServer().getServicesManager().getRegistration(Economy.class);
-
-			if (serviceProvider == null) {
-				this.getLogger().severe("No service provider found for Vault economy. Disabling plugin.");
-				pluginManager.disablePlugin(this);
-				
-				return null;
-			} else {
-
-				return serviceProvider.getProvider();
-			}
-		}
+		return (serviceProvider != null) ? serviceProvider.getProvider() : null;
 	}
 }
