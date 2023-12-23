@@ -30,7 +30,7 @@ public final class Messages extends LocalizedMessages {
 	private final DoubleFunction<String> formatter;
 
 	public Messages(Plugin plugin, DoubleFunction<String> formatter) {
-		super(plugin, List.of());
+		super(plugin, List.of(new Locale("pt")));
 		this.formatter = formatter;
 	}
 
