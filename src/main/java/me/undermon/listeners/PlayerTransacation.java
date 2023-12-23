@@ -53,6 +53,7 @@ public final class PlayerTransacation implements Listener {
 			}
 		});
 	}
+
 	private Component getMessageFor(Transaction transaction, Shop shop, Locale locale) {
 		return switch (transaction) {
 			case BOUGHT_SUCCESFULLY -> this.messages.boughtSuccesfully(shop, locale);
