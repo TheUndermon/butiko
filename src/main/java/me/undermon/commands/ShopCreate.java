@@ -21,7 +21,7 @@ final class ShopCreate extends Command {
 	private static final String BUY = "buy";
 	private static final String SELL = "sell";
 	private static final String AMOUNT = "amount";
-	private static final String ADMIN = "admin";
+	private static final String SERVER = "server";
 
 	private Messages messages;
 	private Economy economy;
@@ -61,13 +61,13 @@ final class ShopCreate extends Command {
 		this.addFlag(BUY);
 		this.addFlag(SELL);
 		this.addFlag(AMOUNT);
-		this.addSwitch(ADMIN, Permissions.CREATE_SERVER_SHOP::has);
+		this.addSwitch(SERVER, Permissions.CREATE_SERVER_SHOP::has);
 
 	}
 
 	@Override
 	public void onCommand(CommandSender sender, Inputs inputs) {
-		boolean isServerShop = inputs.getSwitch(ADMIN) && Permissions.CREATE_SERVER_SHOP.has(sender);
+		boolean isServerShop = inputs.getSwitch(SERVER) && Permissions.CREATE_SERVER_SHOP.has(sender);
 		Player player = (Player) sender;
 		ItemFrame itemFrame;
 		int amount;
