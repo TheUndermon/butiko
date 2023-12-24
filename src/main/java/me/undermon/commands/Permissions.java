@@ -4,6 +4,7 @@ import org.bukkit.permissions.Permissible;
 
 enum Permissions {
 	NO_CREATION_FEE("butiko.nofee"),
+	SHOP_PRICE("butiko.price"),
 	CREATE_SHOP("butiko.create"),
 	RELOAD_FILES("butiko.admin.reload"),
 	CREATE_SERVER_SHOP("butiko.admin.create"),

@@ -30,7 +30,7 @@ public final class Messages extends LocalizedMessages {
 	private final DoubleFunction<String> formatter;
 
 	public Messages(Plugin plugin, DoubleFunction<String> formatter) {
-		super(plugin, List.of(new Locale("pt")));
+		super(plugin, List.of(new Locale("en"), new Locale("pt")));
 		this.formatter = formatter;
 	}
 
@@ -163,6 +163,17 @@ public final class Messages extends LocalizedMessages {
 		MINI_MESSAGE.deserialize(
 			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee))
 		).color(FAILURE_COLOR);
+	}
+
+	public Component shopFee(Locale locale, String fee) {
+		return
+		MINI_MESSAGE.deserialize(
+			this.get("shop_price", locale), Placeholder.component("fee", Component.text(fee))
+		).color(SUCCESS_COLOR);
+	}
+
+	public Component exemptFromFee(Locale locale) {
+		return Component.text(this.get("exempt_from_fee", locale)).color(SUCCESS_COLOR);
 	}
 
 	public Component mustLookAtShop(Locale locale) {
