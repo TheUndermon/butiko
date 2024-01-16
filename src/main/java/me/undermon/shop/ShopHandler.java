@@ -86,10 +86,6 @@ public final class ShopHandler {
 		return (PlayerShop) shop;
 	}
 
-	public boolean hasValidContainerPlayerShop(ItemFrame itemFrame) {
-		return PlayerShop.isHolderBlockValid(itemFrame);
-	}
-
 	public ServerShop createServerShop(ItemFrame itemFrame , int amount, double buyPrice, double sellPrice) {
 		Objects.requireNonNull(itemFrame);
 
@@ -123,10 +119,6 @@ public final class ShopHandler {
 		SHOPS_CACHE.put(itemFrame.getUniqueId(), shop);
 
 		return (ServerShop) shop;
-	}
-
-	public boolean hasValidContainerServerShop(ItemFrame itemFrame) {
-		return ServerShop.isHolderBlockValid(itemFrame);
 	}
 
 	public Optional<Shop> getShop(ItemFrame itemFrame) {
