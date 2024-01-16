@@ -270,4 +270,8 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("buy_price_too_low", locale)).color(FAILURE_COLOR);
 	}
 
+	public Component notAllowed(Locale locale) {
+		return Component.text(this.get("not_allowed", locale)).color(FAILURE_COLOR);
+	}
+
 }
