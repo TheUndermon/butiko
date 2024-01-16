@@ -1,6 +1,5 @@
 package me.undermon.commands;
 
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
@@ -8,13 +7,11 @@ import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
+import me.undermon.commands.ShopSpawner.SPAWN_RESULT;
 import me.undermon.komandilo.Command;
 import me.undermon.komandilo.Inputs;
 import me.undermon.shop.ShopHandler;
-import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
-import net.milkbowl.vault.economy.EconomyResponse;
-import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
 final class ShopCreate extends Command {
 
@@ -24,39 +21,16 @@ final class ShopCreate extends Command {
 	private static final String SERVER = "server";
 
 	private Messages messages;
-	private Economy economy;
-	private Configuration configuration;
-	private ShopHandler shopHandler;
-
-	class MalformedAmountException extends RuntimeException {}
-
-	class MalformedPriceException extends RuntimeException {}
-
-	class NotLookingAtItemFrameException extends RuntimeException {}
-
-	class NotBuyingOrSellingException extends RuntimeException {}
-	
-	class InfiniteMoneyGenerationException extends RuntimeException {}
-	
-	class CannotAffordShopException extends RuntimeException {}
-
-	class DuplicatedShopException extends RuntimeException {}
-
-	class EmptyItemFrameException extends RuntimeException {}
-
-	class IllegalAmountException extends RuntimeException {}
-
-	class IllegalPriceException extends RuntimeException {}
-
-	class IllegalStorageException extends RuntimeException {}
+	private final PlayerShopSpawner playerShopSpawner;
+	private final ServerShopSpawner serverShopSpawner;
 
 	protected ShopCreate(ShopHandler shopHandler, Messages messages, Economy economy, Configuration configuration) {
 		super("create");
-		this.shopHandler = shopHandler;
 
 		this.messages = messages;
-		this.economy = economy;
-		this.configuration = configuration;
+
+		this.playerShopSpawner = new PlayerShopSpawner(shopHandler, configuration, economy);
+		this.serverShopSpawner = new ServerShopSpawner(shopHandler);
 
 		this.addFlag(BUY);
 		this.addFlag(SELL);
@@ -67,152 +41,85 @@ final class ShopCreate extends Command {
 
 	@Override
 	public void onCommand(CommandSender sender, Inputs inputs) {
-		boolean isServerShop = inputs.getSwitch(SERVER) && Permissions.CREATE_SERVER_SHOP.has(sender);
 		Player player = (Player) sender;
-		ItemFrame itemFrame;
-		int amount;
-		double buyPrice;
-		double sellPrice;
+		ItemFrame itemFrame = this.getItemFrameBeingLookedAt(player);
+		int amount = this.parseAmount(inputs.getFlag(AMOUNT).orElse("0"));
+		double buyPrice = this.parsePrice(inputs.getFlag(BUY).orElse("0"));
+		double sellPrice = this.parsePrice(inputs.getFlag(SELL).orElse("0"));
+		boolean isServerShop = inputs.getSwitch(SERVER) && Permissions.CREATE_SERVER_SHOP.has(sender);
 
-		Component message;
+		if (itemFrame == null) {
+			player.sendMessage(this.messages.notLookingAtItemFrame(player.locale()));
 
-		try {
-			itemFrame = this.getItemFrameBeingLookedAtOrThrow(player);
-			
-			if (this.shopHandler.getShop(itemFrame).isPresent()) {
-				throw new DuplicatedShopException();
-			}
+			return;
+		}
 
-			this.hasValidContainerOrThrow(itemFrame, isServerShop);
-			this.itemFrameHasItemOrThrow(itemFrame);
-
-			amount = this.parseAmountOrThrow(inputs);
-
-			if (amount <= 0 || amount > itemFrame.getItem().getMaxStackSize()) {
-				amount = itemFrame.getItem().getMaxStackSize();
-			}
-
-			buyPrice = this.parsePriceOrThrow(inputs.getFlag(BUY).orElse("0"));
-			sellPrice = this.parsePriceOrThrow(inputs.getFlag(SELL).orElse("0"));
-
-			this.validPricesOrThrow(buyPrice, sellPrice);
-
-			if (isServerShop) {
-				this.shopHandler.createServerShop(itemFrame, amount, buyPrice, sellPrice);
-			} else {
-				this.createPlayerShop(player, itemFrame, amount, buyPrice, sellPrice);
-			}
-
-			if (this.configuration.getCreateFee() > 0 && !Permissions.NO_CREATION_FEE.has(player)) {
-				message = this.messages.shopCreatedWithFee(player.locale(), this.economy.format(this.configuration.getCreateFee()));
-			} else {
-				message = this.messages.shopCreated(player.locale());
-			}
+		SPAWN_RESULT result;
 	
-		} catch (NotLookingAtItemFrameException e) {
-			message = this.messages.notLookingAtItemFrame(player.locale());
-
-		} catch (DuplicatedShopException e) {
-			message = this.messages.duplicatedShop(player.locale());
-
-		} catch (EmptyItemFrameException e) {
-			message = this.messages.emptyItemFrame(player.locale());
-
-		} catch (CannotAffordShopException e) {
-			message = this.messages.cannotAffordFee(player.locale(), this.economy.format(this.configuration.getCreateFee()));
-
-		} catch (IllegalStorageException e) {
-			/*
-			 * Server shops only requires a solid holding block, this would give the wrong
-			 * information to the caller, but due to the low chance of creating a server shop 
-			 * on a floting itemframe, this a problem that can be ignored for the sack of simplicity
-			 */
-			message = this.messages.containerNotAllowed(player.locale());
-
-		} catch (MalformedAmountException | IllegalAmountException e) {
-			message = this.messages.amountNotNumber(player.locale());
-
-		} catch (NotBuyingOrSellingException e) {
-			message = this.messages.mustBuyOrSell(player.locale());
-
-		} catch (MalformedPriceException | IllegalPriceException e) {
-			message = this.messages.priceNotAllowed(player.locale());
-
-		} catch (InfiniteMoneyGenerationException e) {
-			message = this.messages.buyPriceMustBeHigherThanSellPrice(player.locale());
-
+		if (isServerShop) {
+			result = this.serverShopSpawner.spawn(player, itemFrame, amount, buyPrice, sellPrice);
+		} else {
+			result = this.playerShopSpawner.spawn(player, itemFrame, amount, buyPrice, sellPrice);
 		}
-		
-		sender.sendMessage(message);
-	}
 
-	private void itemFrameHasItemOrThrow(ItemFrame itemFrame) {
-		if (itemFrame.getItem().getType() == Material.AIR) {
-			throw new EmptyItemFrameException();
+		switch (result) {
+			case SUCCESS:
+				player.sendMessage(this.messages.shopCreated(player.locale()));
+				break;
+
+			case BUY_LESS_THAN_SELL_PRICE:
+				player.sendMessage(this.messages.buyPriceMustBeHigherThanSellPrice(player.locale()));
+				break;
+
+			case CANNOT_AFFORD_FEE:
+				player.sendMessage(this.messages.cannotAffordFee(player.locale(), "0"));
+				break;
+
+			case DUPLICATED:
+				player.sendMessage(this.messages.duplicatedShop(player.locale()));
+				break;
+
+			case ILLEGAL_BLOCK:
+				player.sendMessage(this.messages.containerNotAllowed(player.locale()));
+				break;
+
+			case NOT_BUYING_OR_SELLING:
+				player.sendMessage(this.messages.mustBuyOrSell(player.locale()));
+				break;
+
+			case NO_PERMISSION:
+				player.sendMessage(this.messages.notAllowed(player.locale()));
+				break;
+
+			case NO_PRODUCT:
+				player.sendMessage(this.messages.emptyItemFrame(player.locale()));
+				break;
 		}
 	}
 
-	private void hasValidContainerOrThrow(ItemFrame itemFrame, boolean isServerShop) {
-		if (isServerShop && !this.shopHandler.hasValidContainerServerShop(itemFrame)) {
-			throw new IllegalStorageException();
-		}
-
-		if (!isServerShop && !this.shopHandler.hasValidContainerPlayerShop(itemFrame)) {
-			throw new IllegalStorageException();
-		}
-	}
-
-	private void createPlayerShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-
-		if (!Permissions.NO_CREATION_FEE.has(player)) {
-			EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreateFee());
-
-			if (withdrawFromPlayer.type != ResponseType.SUCCESS) {
-				throw new CannotAffordShopException();
-			}
-		}
-
-		this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
-
-	}
-
-	private void validPricesOrThrow(double buyPrice, double sellPrice) {
-		if (buyPrice == 0 && sellPrice == 0) {
-			throw new NotBuyingOrSellingException();
-		}
-
-		if (buyPrice < 0 || sellPrice < 0) {
-			throw new IllegalPriceException();
-		}
-
-		if (buyPrice != 0 && buyPrice <= sellPrice) {
-			throw new InfiniteMoneyGenerationException();
-		}
-	}
-
-	private ItemFrame getItemFrameBeingLookedAtOrThrow(Player player) {
+	private ItemFrame getItemFrameBeingLookedAt(Player player) {
 		Entity targetEntity = player.getTargetEntity(4);
 
 		if (targetEntity != null && targetEntity instanceof ItemFrame itemFrame) {
 			return itemFrame;
 		} else {
-			throw new NotLookingAtItemFrameException();
+			return null;
 		}
 	}
 
-	private int parseAmountOrThrow(Inputs inputs) {
+	private int parseAmount(String amount) {
 		try {
-			return Integer.parseInt(inputs.getFlag(AMOUNT).orElse("0"));
+			return Integer.parseInt(amount);
 		} catch (NumberFormatException e) {
-			throw new MalformedAmountException();
+			return 0;
 		}
 	}
 
-	private double parsePriceOrThrow(String price) {
+	private double parsePrice(String price) {
 		try {
 			return Double.parseDouble(price.replace(",", "."));
 		} catch (NumberFormatException e) {
-			throw new MalformedPriceException();
+			return 0;
 		}
 	}
 
