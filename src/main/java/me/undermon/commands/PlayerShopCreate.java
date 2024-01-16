@@ -4,19 +4,21 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
+import me.undermon.Messages;
 import me.undermon.shop.PlayerShop;
 import me.undermon.shop.ShopHandler;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
-class PlayerShopSpawner extends ShopSpawner {
+class PlayerShopCreate extends ShopCreate {
 
 	private ShopHandler shopHandler;
 	private Economy economy;
 	private Configuration configuration;
 
-	protected PlayerShopSpawner(ShopHandler shopHandler, Configuration configuration, Economy economy) {
+	protected PlayerShopCreate(ShopHandler shopHandler, Messages messages, Configuration configuration, Economy economy) {
+		super("player", messages);
 		this.shopHandler = shopHandler;
 		this.configuration = configuration;
 		this.economy = economy;

@@ -3,14 +3,16 @@ package me.undermon.commands;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
+import me.undermon.Messages;
 import me.undermon.shop.ServerShop;
 import me.undermon.shop.ShopHandler;
 
-class ServerShopSpawner extends ShopSpawner {
+class ServerShopCreate extends ShopCreate {
 
 	private ShopHandler shopHandler;
 
-	protected ServerShopSpawner(ShopHandler shopHandler) {
+	protected ServerShopCreate(ShopHandler shopHandler, Messages messages) {
+		super("server", messages);
 		this.shopHandler = shopHandler;
 	}
 
