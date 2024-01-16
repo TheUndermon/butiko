@@ -142,10 +142,6 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("shop_removed", locale)).color(SUCCESS_COLOR);
 	}
 
-	public Component noPermissionToRemove(Locale locale) {
-		return Component.text(this.get("no_permission_remove", locale)).color(FAILURE_COLOR);
-	}
-
 	public Component notLookingAtItemFrame(Locale locale) {
 		return Component.text(this.get("must_look_at_itemframe", locale)).color(FAILURE_COLOR);
 	}
@@ -195,16 +191,8 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("empty_itemframe", locale)).color(FAILURE_COLOR);
 	}
 
-	public Component amountNotNumber(Locale locale) {
-		return Component.text(this.get("amount_not_number", locale)).color(FAILURE_COLOR);
-	}
-
 	public Component mustBuyOrSell(Locale locale) {
 		return Component.text(this.get("must_buy_or_sell", locale)).color(FAILURE_COLOR);
-	}
-
-	public Component priceNotAllowed(Locale locale) {
-		return Component.text(this.get("price_not_allowed", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component boughtSuccesfully(Shop shop, Locale locale) {

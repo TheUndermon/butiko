@@ -59,7 +59,7 @@ final class ShopRemove extends Command {
 			this.shopHandler.remove(possibleShop.get());
 			
 		} else {
-			player.sendMessage(this.messages.noPermissionToRemove(player.locale()));
+			player.sendMessage(this.messages.notAllowed(player.locale()));
 
 		}
 	}
