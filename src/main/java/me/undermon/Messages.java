@@ -158,11 +158,8 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get("files_reloaded", locale)).color(SUCCESS_COLOR);
 	}
 
-	public Component cannotAffordFee(Locale locale, String fee) {
-		return
-		MINI_MESSAGE.deserialize(
-			this.get("cannot_pay_fee", locale), Placeholder.component("fee", Component.text(fee))
-		).color(FAILURE_COLOR);
+	public Component cannotAffordFee(Locale locale) {
+		return Component.text(this.get("cannot_pay_fee", locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopFee(Locale locale, String fee) {

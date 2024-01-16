@@ -72,7 +72,7 @@ final class ShopCreate extends Command {
 				break;
 
 			case CANNOT_AFFORD_FEE:
-				player.sendMessage(this.messages.cannotAffordFee(player.locale(), "0"));
+				player.sendMessage(this.messages.cannotAffordFee(player.locale()));
 				break;
 
 			case DUPLICATED:
