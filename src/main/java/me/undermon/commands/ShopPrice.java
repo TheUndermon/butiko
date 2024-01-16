@@ -31,7 +31,7 @@ public class ShopPrice extends Command {
 		Locale locale = (sender instanceof Player player) ? player.locale() : Locale.getDefault(); 
 		Component message;
 
-		if (Permissions.NO_CREATION_FEE.has(sender)) {
+		if (Permissions.PLAYER_SHOP_NO_FEE.has(sender)) {
 			message = this.messages.exemptFromFee(locale);
 		} else {
 			message = this.messages.shopFee(locale, this.economy.format(this.configuration.getCreateFee()));

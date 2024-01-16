@@ -3,9 +3,9 @@ package me.undermon.commands;
 import org.bukkit.permissions.Permissible;
 
 enum Permissions {
-	NO_CREATION_FEE("butiko.nofee"),
-	SHOP_PRICE("butiko.price"),
-	CREATE_SHOP("butiko.create"),
+	PLAYER_SHOP_NO_FEE("butiko.player.nofee"),
+	VIEW_SHOP_PRICE("butiko.player.price"),
+	CREATE_PLAYER_SHOP("butiko.player.create"),
 	RELOAD_FILES("butiko.admin.reload"),
 	CREATE_SERVER_SHOP("butiko.admin.create"),
 	REMOVE_OTHER_PLAYER_SHOP("butiko.admin.remove");

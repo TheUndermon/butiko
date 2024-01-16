@@ -4,73 +4,41 @@ main: me.undermon.Butiko
 description: ${project.description}
 api-version: '1.13'
 depend: [Vault]
-softdepend: [Towny]
 
 permissions :
   butiko.*:
-    description: "This is a permission node"
+    description: "Access to all permissions"
     default: op
     children:
-      butiko.shop.*: true
+      butiko.nofee: true
+      butiko.create: true
+      butiko.price: true
       butiko.admin.*: true
-  # Normal shop
-  butiko.shop.*:
-    description: "This is another permission node"
-    default: op
-    children:
-      butiko.shop.sell: true
-      butiko.shop.buy: true
-      butiko.shop.remove: true
-  butiko.shop.sell:
-    description: "This is a permission node"
-    default: op
-  butiko.shop.buy:
-    description: "This is a permission node"
-    default: op
-  butiko.shop.remove:
-    description: "This is a permission node"
-    default: op
-  # Admin shop
+
+  butiko.create:
+    description: "Allows to create a player shop"
+
+  butiko.nofee:
+    description: "Allows to create a server shop with unlimited stock"
+
   butiko.admin.*:
-    description: "This is another permission node"
+    description: "Access to all admin permissions"
     default: op
     children:
+      butiko.admin.create: true
+      butiko.admin.remove: true
       butiko.admin.reload: true
-      butiko.admin.shop.*: true
+  
+  butiko.admin.create:
+    description: "Allows to create a server shop with unlimited stock"
+
+  butiko.admin.remove:
+    description: "Allows to remove shops from other players"
+    
   butiko.admin.reload:
-    description: "Reloads the configuration and message files"
-    default: op
-  butiko.admin.shop.*:
-    description: "This is another permission node"
-    default: op
-    children:
-      butiko.admin.shop.sell: true
-      butiko.admin.shop.buy: true
-      butiko.admin.shop.remove: true
-  butiko.admin.shop.sell:
-    description: "This is a permission node"
-    default: op
-  butiko.admin.shop.buy:
-    description: "This is a permission node"
-    default: op
-  butiko.admin.shop.remove:
-    description: "This is a permission node"
-    default: op
+    description: "Allows to reload the configuration and language files"
 
 commands:
   shop:
-    description: "This is a command"
-    usage: "/shop {create <options> | remove}"
-    permission: butiko.shop
-    permission-message: "You do not have permission to use this command"
-  servershop:
-    description: "This is a command"
-    usage: "/shop {create <options> | remove}"
-    permission: butiko.adminshop
-    permission-message: "You do not have permission to use this command"
-  butiko:
-    aliases: [butiko]
-    description: "This is a command"
-    usage: "/shop {create <options> | remove}"
-    permission: butiko.shop
-    permission-message: "You do not have permission to use this command"
+    description: Create itemframe shops
+    usage: Create a shop using /shop create or remove using /shop remove

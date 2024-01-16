@@ -24,11 +24,11 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 		this.add(new ShopCreate(shopHandler, this.messages, this.economy, this.configuration), ShopTabExecutor::canViewCreateOrRemoveCommands);
 		this.add(new ShopRemove(shopHandler, this.messages), ShopTabExecutor::canViewCreateOrRemoveCommands);
 		this.add(new ShopReload(this.configuration, messages), Permissions.RELOAD_FILES::has);
-		this.add(new ShopPrice(messages, economy, configuration), Permissions.SHOP_PRICE::has);
+		this.add(new ShopPrice(messages, economy, configuration), Permissions.VIEW_SHOP_PRICE::has);
 	}
 
 	private static boolean canViewCreateOrRemoveCommands(CommandSender sender) {
-		return sender instanceof Player && (Permissions.CREATE_SHOP.has(sender) || Permissions.CREATE_SERVER_SHOP.has(sender));
+		return sender instanceof Player && (Permissions.CREATE_PLAYER_SHOP.has(sender) || Permissions.CREATE_SERVER_SHOP.has(sender));
 	}
 
 	@Override
