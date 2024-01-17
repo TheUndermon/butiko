@@ -1,9 +1,6 @@
 package me.undermon.commands;
 
-import java.util.Locale;
-
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
@@ -28,13 +25,12 @@ public class ShopPrice extends Command {
 
 	@Override
 	protected void onCommand(CommandSender sender, Inputs arguments) {
-		Locale locale = (sender instanceof Player player) ? player.locale() : Locale.getDefault(); 
 		Component message;
 
 		if (Permissions.PLAYER_SHOP_NO_FEE.has(sender)) {
-			message = this.messages.exemptFromFee(locale);
+			message = this.messages.exemptFromFee(Messages.localeOf(sender));
 		} else {
-			message = this.messages.shopFee(locale, this.economy.format(this.configuration.getCreateFee()));
+			message = this.messages.shopFee(Messages.localeOf(sender), this.economy.format(this.configuration.getCreateFee()));
 		}
 
 		sender.sendMessage(message);

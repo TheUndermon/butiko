@@ -7,7 +7,9 @@ import java.util.Map.Entry;
 import java.util.function.DoubleFunction;
 
 import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -257,6 +259,10 @@ public final class Messages extends LocalizedMessages {
 
 	public Component notAllowed(Locale locale) {
 		return Component.text(this.get("not_allowed", locale)).color(FAILURE_COLOR);
+	}
+
+	public static Locale localeOf(CommandSender sender) {
+		return (sender instanceof Player player) ? player.locale() : Locale.getDefault();
 	}
 
 }
