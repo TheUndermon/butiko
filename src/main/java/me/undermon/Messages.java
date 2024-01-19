@@ -25,6 +25,48 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 public final class Messages extends LocalizedMessages {
+
+	
+	// Message placeholders
+	private static final String PRICE_PLACEHOLDER = "price";
+	private static final String FEE_PLACEHOLDER = "fee";
+	private static final String CHEST_PLACEHOLDER = "chest";
+	private static final String BARREL_PLACEHOLDER = "barrel";
+	private static final String SHULKERBOX_PLACEHOLDER = "shulkerbox";
+	private static final String PRODUCT_PLACEHOLDER = "product";
+	private static final String AMOUNT_PLACEHOLDER = "amount";
+	
+	// Message entries
+	private static final String BOUGHT_SUCCESFULLY = "bought_succesfully";
+	private static final String SOLD_SUCCESFULLY = "sold_succesfully";
+	private static final String BUYING_FOR = "buying_for";
+	private static final String SELLING_FOR = "selling_for";
+	private static final String SHOP_CREATED_FEE = "shop_created_fee";
+	private static final String SHOP_CREATED = "shop_created";
+	private static final String SHOP_REMOVED = "shop_removed";
+	private static final String CONTAINER_NOT_ALLOWED = "container_not_allowed";
+	private static final String MUST_LOOK_AT_ITEMFRAME = "must_look_at_itemframe";
+	private static final String DUPLICATED_SHOP = "duplicated_shop";
+	private static final String FILES_RELOADED = "files_reloaded";
+	private static final String CANNOT_PAY_FEE = "cannot_pay_fee";
+	private static final String SHOP_PRICE = "shop_price";
+	private static final String EXEMPT_FROM_FEE = "exempt_from_fee";
+	private static final String MUST_LOOK_AT_SHOP = "must_look_at_shop";
+	private static final String SHOP_COMMAND_USAGE = "shop_command_usage";
+	private static final String EMPTY_ITEMFRAME = "empty_itemframe";
+	private static final String MUST_BUY_OR_SELL = "must_buy_or_sell";
+	private static final String BUY_ONLY = "buy_only";
+	private static final String SELL_ONLY = "sell_only";
+	private static final String TRANSACTION_FAILED = "transaction_failed";
+	private static final String CLIENT_INSUFFICIENT_FUNDS = "client_insufficient_funds";
+	private static final String CLIENT_INSUFFICIENT_SPACE = "client_insufficient_space";
+	private static final String CLIENT_INSUFFICIENT_ITEMS = "client_insufficient_items";
+	private static final String SHOP_INSUFFICIENT_FUNDS = "shop_insufficient_funds";
+	private static final String SHOP_INSUFFICIENT_SPACE = "shop_insufficient_space";
+	private static final String SHOP_INSUFFICIENT_ITEMS = "shop_insufficient_items";
+	private static final String BUY_PRICE_TOO_LOW = "buy_price_too_low";
+	private static final String NOT_ALLOWED = "not_allowed";
+
 	private static final Component DISPLAY_SEPARATOR = Component.text(" · ").color(NamedTextColor.WHITE);
 	private static final NamedTextColor SUCCESS_COLOR = NamedTextColor.GREEN;
 	private static final NamedTextColor FAILURE_COLOR = NamedTextColor.YELLOW;
@@ -120,145 +162,145 @@ public final class Messages extends LocalizedMessages {
 
 	private Component buyingFor(Locale locale, String price) {
 		return MINI_MESSAGE.deserialize(
-			this.get("buying_for", locale), Placeholder.component("price", Component.text(price))
+			this.get(BUYING_FOR, locale), Placeholder.component(PRICE_PLACEHOLDER, Component.text(price))
 		);
 	}
 
 	private Component sellingFor(Locale locale, String price) {
 		return MINI_MESSAGE.deserialize(
-			this.get("selling_for", locale), Placeholder.component("price", Component.text(price))
+			this.get(SELLING_FOR, locale), Placeholder.component(PRICE_PLACEHOLDER, Component.text(price))
 		);
 	}
 
 	public Component shopCreatedWithFee(Locale locale, String fee) {
 		return MINI_MESSAGE.deserialize(
-			this.get("shop_created_fee", locale), Placeholder.component("fee", Component.text(fee))
+			this.get(SHOP_CREATED_FEE, locale), Placeholder.component(FEE_PLACEHOLDER, Component.text(fee))
 		).color(SUCCESS_COLOR);
 	}
 
 	public Component shopCreated(Locale locale) {
-		return Component.text(this.get("shop_created", locale)).color(SUCCESS_COLOR);
+		return Component.text(this.get(SHOP_CREATED, locale)).color(SUCCESS_COLOR);
 	}
 
 	public Component shopRemoved(Locale locale) {
-		return Component.text(this.get("shop_removed", locale)).color(SUCCESS_COLOR);
+		return Component.text(this.get(SHOP_REMOVED, locale)).color(SUCCESS_COLOR);
 	}
 
 	public Component notLookingAtItemFrame(Locale locale) {
-		return Component.text(this.get("must_look_at_itemframe", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(MUST_LOOK_AT_ITEMFRAME, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component duplicatedShop(Locale locale) {
-		return Component.text(this.get("duplicated_shop", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(DUPLICATED_SHOP, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component filesReloaded(Locale locale) {
-		return Component.text(this.get("files_reloaded", locale)).color(SUCCESS_COLOR);
+		return Component.text(this.get(FILES_RELOADED, locale)).color(SUCCESS_COLOR);
 	}
 
 	public Component cannotAffordFee(Locale locale) {
-		return Component.text(this.get("cannot_pay_fee", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(CANNOT_PAY_FEE, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopFee(Locale locale, String fee) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("shop_price", locale), Placeholder.component("fee", Component.text(fee))
+			this.get(SHOP_PRICE, locale), Placeholder.component(FEE_PLACEHOLDER, Component.text(fee))
 		).color(SUCCESS_COLOR);
 	}
 
 	public Component exemptFromFee(Locale locale) {
-		return Component.text(this.get("exempt_from_fee", locale)).color(SUCCESS_COLOR);
+		return Component.text(this.get(EXEMPT_FROM_FEE, locale)).color(SUCCESS_COLOR);
 	}
 
 	public Component mustLookAtShop(Locale locale) {
-		return Component.text(this.get("must_look_at_shop", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(MUST_LOOK_AT_SHOP, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopCommandUsage(Locale locale) {
-		return Component.text(this.get("shop_command_usage", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(SHOP_COMMAND_USAGE, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component containerNotAllowed(Locale locale) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("container_not_allowed", locale),
-			Placeholder.component("chest", Component.translatable(Material.CHEST)),
-			Placeholder.component("barrel", Component.translatable(Material.BARREL)),
-			Placeholder.component("shulkerbox", Component.translatable(Material.SHULKER_BOX))
+			this.get(CONTAINER_NOT_ALLOWED, locale),
+			Placeholder.component(CHEST_PLACEHOLDER, Component.translatable(Material.CHEST)),
+			Placeholder.component(BARREL_PLACEHOLDER, Component.translatable(Material.BARREL)),
+			Placeholder.component(SHULKERBOX_PLACEHOLDER, Component.translatable(Material.SHULKER_BOX))
 		).color(FAILURE_COLOR);
 	}
 
 	public Component emptyItemFrame(Locale locale) {
-		return Component.text(this.get("empty_itemframe", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(EMPTY_ITEMFRAME, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component mustBuyOrSell(Locale locale) {
-		return Component.text(this.get("must_buy_or_sell", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(MUST_BUY_OR_SELL, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component boughtSuccesfully(Shop shop, Locale locale) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("bought_succesfully", locale),
-			Placeholder.component("product", Component.translatable(shop.product())),
-			Placeholder.component("amount", Component.text(shop.product().getAmount())),
-			Placeholder.component("price", Component.text(formatter.apply(shop.buyPrice()))
+			this.get(BOUGHT_SUCCESFULLY, locale),
+			Placeholder.component(PRODUCT_PLACEHOLDER, Component.translatable(shop.product())),
+			Placeholder.component(AMOUNT_PLACEHOLDER, Component.text(shop.product().getAmount())),
+			Placeholder.component(PRICE_PLACEHOLDER, Component.text(formatter.apply(shop.buyPrice()))
 		)).color(SUCCESS_COLOR);
 	}
 
 	public Component soldSuccesfully(Shop shop, Locale locale) {
 		return
 		MINI_MESSAGE.deserialize(
-			this.get("sold_succesfully", locale),
-			Placeholder.component("product", Component.translatable(shop.product())),
-			Placeholder.component("amount", Component.text(shop.product().getAmount())),
-			Placeholder.component("price", Component.text(formatter.apply(shop.sellPrice()))
+			this.get(SOLD_SUCCESFULLY, locale),
+			Placeholder.component(PRODUCT_PLACEHOLDER, Component.translatable(shop.product())),
+			Placeholder.component(AMOUNT_PLACEHOLDER, Component.text(shop.product().getAmount())),
+			Placeholder.component(PRICE_PLACEHOLDER, Component.text(formatter.apply(shop.sellPrice()))
 		)).color(SUCCESS_COLOR);
 	}
 
 	public Component shopOnlyBuys(Locale locale) {
-		return Component.text(this.get("buy_only", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(BUY_ONLY, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopOnlySells(Locale locale) {
-		return Component.text(this.get("sell_only", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(SELL_ONLY, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component transactionFailed(Locale locale) {
-		return Component.text(this.get("transaction_failed", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(TRANSACTION_FAILED, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientFunds(Locale locale) {
-		return Component.text(this.get("client_insufficient_funds", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(CLIENT_INSUFFICIENT_FUNDS, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientSpace(Locale locale) {
-		return Component.text(this.get("client_insufficient_space", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(CLIENT_INSUFFICIENT_SPACE, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component clientInsuffientItems(Locale locale) {
-		return Component.text(this.get("client_insufficient_items", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(CLIENT_INSUFFICIENT_ITEMS, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientFunds(Locale locale) {
-		return Component.text(this.get("shop_insufficient_funds", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(SHOP_INSUFFICIENT_FUNDS, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientSpace(Locale locale) {
-		return Component.text(this.get("shop_insufficient_space", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(SHOP_INSUFFICIENT_SPACE, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component shopInsuffientItems(Locale locale) {
-		return Component.text(this.get("shop_insufficient_items", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(SHOP_INSUFFICIENT_ITEMS, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component buyPriceMustBeHigherThanSellPrice(Locale locale) {
-		return Component.text(this.get("buy_price_too_low", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(BUY_PRICE_TOO_LOW, locale)).color(FAILURE_COLOR);
 	}
 
 	public Component notAllowed(Locale locale) {
-		return Component.text(this.get("not_allowed", locale)).color(FAILURE_COLOR);
+		return Component.text(this.get(NOT_ALLOWED, locale)).color(FAILURE_COLOR);
 	}
 
 	public static Locale localeOf(CommandSender sender) {
