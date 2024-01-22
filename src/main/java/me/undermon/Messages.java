@@ -25,7 +25,6 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 public final class Messages extends LocalizedMessages {
-
 	
 	// Message placeholders
 	private static final String PRICE_PLACEHOLDER = "price";
