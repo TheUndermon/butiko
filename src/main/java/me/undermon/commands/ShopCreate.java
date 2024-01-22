@@ -26,7 +26,7 @@ abstract class ShopCreate extends Command {
 		this.addFlag(AMOUNT);
 	}
 
-	private enum SPAWN_RESULT {
+	private enum VALIDATION {
 		NOT_BUYING_OR_SELLING,
 		BUY_LESS_THAN_SELL_PRICE,
 		CANNOT_AFFORD_FEE,
@@ -49,37 +49,37 @@ abstract class ShopCreate extends Command {
 
 	abstract void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice);
 
-	private final SPAWN_RESULT validate(Player player, ItemFrame itemFrame, double buyPrice, double sellPrice) {
+	private final VALIDATION validate(Player player, ItemFrame itemFrame, double buyPrice, double sellPrice) {
 		
 		if (this.createPermission() != null && !player.hasPermission(this.createPermission())) {
-			return SPAWN_RESULT.NO_PERMISSION;
+			return VALIDATION.NO_PERMISSION;
 		}
 
 		if (this.hasShopAlreadyPresent(itemFrame)) {
-		 	return SPAWN_RESULT.DUPLICATED;
+		 	return VALIDATION.DUPLICATED;
 		}
 
 		if (!this.hasValidHoldingBlock(itemFrame)) {
-			return SPAWN_RESULT.ILLEGAL_BLOCK;
+			return VALIDATION.ILLEGAL_BLOCK;
 		}
 
 		if (itemFrame.getItem().getType() == Material.AIR) {
-			return SPAWN_RESULT.NO_PRODUCT;
+			return VALIDATION.NO_PRODUCT;
 		}
 
 		if (buyPrice <= 0 && sellPrice <= 0) {
-			return SPAWN_RESULT.NOT_BUYING_OR_SELLING;
+			return VALIDATION.NOT_BUYING_OR_SELLING;
 		}
 
 		if (buyPrice != 0 && buyPrice <= sellPrice) {
-			return SPAWN_RESULT.BUY_LESS_THAN_SELL_PRICE;
+			return VALIDATION.BUY_LESS_THAN_SELL_PRICE;
 		}
 
 		if (this.feeExemptPermission() != null && !player.hasPermission(this.feeExemptPermission()) && !this.canAffordFee(player)) {
-			return SPAWN_RESULT.CANNOT_AFFORD_FEE;
+			return VALIDATION.CANNOT_AFFORD_FEE;
 		}
 
-		return SPAWN_RESULT.SUCCESS;
+		return VALIDATION.SUCCESS;
 	}
 
 	@Override
