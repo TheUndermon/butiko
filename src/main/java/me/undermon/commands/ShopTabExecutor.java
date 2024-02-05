@@ -19,7 +19,7 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 		this.configuration = configuration;
 		this.messages = messages;
 
-		this.setDefault(new PlayerShopCreate(shopHandler, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
+		this.add(new PlayerShopCreate(shopHandler, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
 
 		this.add(new ServerShopCreate(shopHandler, messages), Permissions.CREATE_SERVER_SHOP::has);
 		
