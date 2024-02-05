@@ -8,18 +8,18 @@ depend: [Vault]
 permissions :
   butiko.*:
     description: "Access to all permissions"
-    default: op
+    default: true
     children:
-      butiko.nofee: true
-      butiko.create: true
+      butiko.command: true
       butiko.price: true
-      butiko.admin.*: true
+      butiko.player.*: true
+      butiko.admin.*: false
 
-  butiko.create:
-    description: "Allows to create a player shop"
-
-  butiko.nofee:
-    description: "Allows to create a server shop with unlimited stock"
+  butiko.player.*:
+    description: "Access to all admin permissions"
+    children:
+      butiko.player.create: true
+      butiko.player.nofee: false
 
   butiko.admin.*:
     description: "Access to all admin permissions"
@@ -28,9 +28,21 @@ permissions :
       butiko.admin.create: true
       butiko.admin.remove: true
       butiko.admin.reload: true
+
+  butiko.command:
+    description: "Allows to see and use /shop command"
+
+  butiko.price:
+    description: "Allows to see shop fees"
+
+  butiko.player.create:
+    description: "Allows to create a player shop"
+
+  butiko.player.nofee:
+    description: "Allows to create a player shop with no fee"
   
   butiko.admin.create:
-    description: "Allows to create a server shop with unlimited stock"
+    description: "Allows to create a server shop with unlimited stock and funds"
 
   butiko.admin.remove:
     description: "Allows to remove shops from other players"
@@ -40,5 +52,6 @@ permissions :
 
 commands:
   shop:
+    permission: butiko.command
     description: Create itemframe shops
-    usage: Create a shop using /shop create or remove using /shop remove
+    usage: To create a shop you must look at an itemframe.
