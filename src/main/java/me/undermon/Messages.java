@@ -73,7 +73,7 @@ public final class Messages extends LocalizedMessages {
 	private final DoubleFunction<String> formatter;
 
 	public Messages(Plugin plugin, DoubleFunction<String> formatter) {
-		super(plugin, List.of(new Locale("en"), new Locale("pt")));
+		super(plugin, List.of(new Locale("en")));
 		this.formatter = formatter;
 	}
 
