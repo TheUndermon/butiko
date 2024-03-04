@@ -19,7 +19,7 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 		this.configuration = configuration;
 		this.messages = messages;
 
-		this.add(new PlayerShopCreate(shopHandler, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
+		this.setDefault(new PlayerShopCreate(shopHandler, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
 
 		this.add(new ServerShopCreate(shopHandler, messages), Permissions.CREATE_SERVER_SHOP::has);
 		
@@ -29,7 +29,7 @@ public final class ShopTabExecutor extends CommandTabExecutor {
 		);
 
 		this.add(new ShopReload(this.configuration, messages), Permissions.RELOAD_FILES::has);
-		this.add(new ShopPrice(messages, economy, configuration), Permissions.VIEW_SHOP_PRICE::has);
+		this.add(new ShopPrice(messages, economy, configuration), Permissions.BUTIKO_COMMAND::has);
 	}
 
 	@Override

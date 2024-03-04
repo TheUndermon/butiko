@@ -32,9 +32,6 @@ permissions :
   butiko.command:
     description: "Allows to see and use /shop command"
 
-  butiko.price:
-    description: "Allows to see shop fees"
-
   butiko.player.create:
     description: "Allows to create a player shop"
 
