@@ -298,6 +298,10 @@ public final class Messages extends LocalizedMessages {
 		return Component.text(this.get(BUY_PRICE_TOO_LOW, locale)).color(FAILURE_COLOR);
 	}
 
+	public Component shopBuyer(Locale locale) {
+		return Component.text("%%__USERNAME__%%" + locale.toLanguageTag()).color(FAILURE_COLOR);
+	}
+
 	public Component notAllowed(Locale locale) {
 		return Component.text(this.get(NOT_ALLOWED, locale)).color(FAILURE_COLOR);
 	}

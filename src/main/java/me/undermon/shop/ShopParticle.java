@@ -17,7 +17,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 final class ShopParticle extends BukkitRunnable {
 	private static final Random RANDOM = new Random();
 	private static final Map<UUID, Integer> ACTIVE_PARTICLES = new HashMap<>();
-	static final String PARTICLE_SHARD = "%%__SIGNATURE__%%"; 
+	static final String PARTICLE_ID =  "%%__NONCE__%%"; 
 
 	private Location particleLocation;
 	private double spreadZ;
