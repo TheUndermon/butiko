@@ -44,14 +44,8 @@
 
 		<dependency>
 			<groupId>me.undermon</groupId>
-			<artifactId>komandilo</artifactId>
-			<version>0.1.0</version>
-		</dependency>
-
-		<dependency>
-			<groupId>me.undermon</groupId>
 			<artifactId>undrlib</artifactId>
-			<version>0.1.0</version>
+			<version>24.3.9</version>
 		</dependency>
 
 		<dependency>

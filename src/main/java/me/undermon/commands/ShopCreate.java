@@ -7,8 +7,8 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
 import me.undermon.Messages;
-import me.undermon.komandilo.Command;
-import me.undermon.komandilo.Inputs;
+import me.undermon.undrlib.commands.Command;
+import me.undermon.undrlib.commands.Inputs;
 
 abstract class ShopCreate extends Command {
 

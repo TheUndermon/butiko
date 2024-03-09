@@ -17,7 +17,7 @@ import org.bukkit.plugin.Plugin;
 
 import me.undermon.shop.PlayerShop;
 import me.undermon.shop.Shop;
-import me.undermon.undrlib.LocalizedMessages;
+import me.undermon.undrlib.localization.LocalizedMessages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
 import net.kyori.adventure.text.format.NamedTextColor;

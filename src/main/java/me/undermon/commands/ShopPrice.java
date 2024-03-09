@@ -4,8 +4,8 @@ import org.bukkit.command.CommandSender;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
-import me.undermon.komandilo.Command;
-import me.undermon.komandilo.Inputs;
+import me.undermon.undrlib.commands.Command;
+import me.undermon.undrlib.commands.Inputs;
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 

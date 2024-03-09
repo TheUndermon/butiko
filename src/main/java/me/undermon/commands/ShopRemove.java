@@ -8,11 +8,11 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
 import me.undermon.Messages;
-import me.undermon.komandilo.Command;
-import me.undermon.komandilo.Inputs;
 import me.undermon.shop.PlayerShop;
 import me.undermon.shop.Shop;
 import me.undermon.shop.ShopHandler;
+import me.undermon.undrlib.commands.Command;
+import me.undermon.undrlib.commands.Inputs;
 
 final class ShopRemove extends Command {
 

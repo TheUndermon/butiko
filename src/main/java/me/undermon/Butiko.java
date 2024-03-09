@@ -6,12 +6,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.undermon.commands.ShopTabExecutor;
-import me.undermon.komandilo.CommandTabExecutor;
 import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
 import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
 import me.undermon.shop.ShopHandler;
+import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
 
 public final class Butiko extends JavaPlugin {

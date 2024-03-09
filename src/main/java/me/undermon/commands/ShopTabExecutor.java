@@ -7,8 +7,8 @@ import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
-import me.undermon.komandilo.CommandTabExecutor;
 import me.undermon.shop.ShopHandler;
+import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
 
 public final class ShopTabExecutor extends CommandTabExecutor {
