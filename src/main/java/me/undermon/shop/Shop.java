@@ -25,7 +25,6 @@ public abstract class Shop {
 	protected final Double buyPrice;
 	protected final Double sellPrice;
 	protected final ItemStack product;
-	protected static final String TYPE_ID = "%%__USER__%%";
 	private final Plugin plugin;
 
 	protected Shop(Plugin plugin, ItemFrame itemFrame, ItemStack product, double buyPrice, double sellPrice) {
