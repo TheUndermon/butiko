@@ -43,9 +43,9 @@
 		</dependency>
 
 		<dependency>
-			<groupId>me.undermon</groupId>
+			<groupId>com.github.Undermmon</groupId>
 			<artifactId>undrlib</artifactId>
-			<version>24.3.9</version>
+			<version>v24.3.9</version>
 		</dependency>
 
 		<dependency>
