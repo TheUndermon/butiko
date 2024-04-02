@@ -7,7 +7,6 @@
 package me.undermon;
 
 import org.bukkit.plugin.Plugin;
-import org.joml.Math;
 
 public class Configuration {
 	private Plugin plugin;
