@@ -30,6 +30,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
+import static me.undermon.shop.Shop.Transaction.*;
+
 public final class Messages extends LocalizedMessages {
 	
 	// Message placeholders
@@ -162,6 +164,23 @@ public final class Messages extends LocalizedMessages {
 			case 10 -> "X";
 
 			default -> String.valueOf(number);
+		};
+	}
+	
+	public final Component getMessageFor(Shop.Transaction transaction, Shop shop, Locale locale) {
+		return switch (transaction) {
+			case BOUGHT_SUCCESFULLY -> this.boughtSuccesfully(shop, locale);
+			case SOLD_SUCCESFULLY -> this.soldSuccesfully(shop, locale);
+			case BUY_ONLY -> this.shopOnlyBuys(locale);
+			case SELL_ONLY -> this.shopOnlySells(locale);
+			case CLIENT_INSUFFICIENT_FUNDS -> this.clientInsuffientFunds(locale);
+			case CLIENT_INSUFFICIENT_ITEMS -> this.clientInsuffientItems(locale);
+			case CLIENT_INSUFFICIENT_SPACE -> this.clientInsuffientSpace(locale);
+			case SHOP_INSUFFICIENT_FUNDS -> this.shopInsuffientFunds(locale);
+			case SHOP_INSUFFICIENT_SPACE -> this.shopInsuffientSpace(locale);
+			case SHOP_INSUFFICIENT_STOCK -> this.shopInsuffientItems(locale);
+			case INVALID_SHOP -> this.transactionFailed(locale);
+			case UNKNOWN_FAILURE -> this.transactionFailed(locale);
 		};
 	}
 
