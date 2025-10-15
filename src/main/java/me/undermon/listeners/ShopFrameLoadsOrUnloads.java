@@ -18,14 +18,14 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 
 import me.undermon.shop.Shop;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 
 public final class ShopFrameLoadsOrUnloads implements Listener {
 
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 
-	public ShopFrameLoadsOrUnloads(ShopHandler shopHandler) {
-		this.shopHandler = shopHandler;
+	public ShopFrameLoadsOrUnloads(ShopRepository shopRepository) {
+		this.shopRepository = shopRepository;
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -37,7 +37,7 @@ public final class ShopFrameLoadsOrUnloads implements Listener {
 	public void onShopItemFrameUnload(EntitiesUnloadEvent event) {
 		applyToShops(event.getEntities(), shop -> {
 			shop.stopParticles();
-			this.shopHandler.removeFromCache(shop);
+			this.shopRepository.removeFromCache(shop);
 		});
 	}
 
@@ -45,7 +45,7 @@ public final class ShopFrameLoadsOrUnloads implements Listener {
 		entities.stream().
 			filter(ItemFrame.class::isInstance).
 			map(ItemFrame.class::cast).
-			map(itemframe -> this.shopHandler.getShop(itemframe)).
+			map(itemframe -> this.shopRepository.getShop(itemframe)).
 			filter(Optional::isPresent).
 			map(Optional::get).
 			forEach(action::accept);

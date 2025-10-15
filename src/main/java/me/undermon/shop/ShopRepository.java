@@ -27,7 +27,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
-public final class ShopHandler {
+public final class ShopRepository {
 	private final Plugin plugin;
 	private static final Map<UUID, Shop> SHOPS_CACHE = new HashMap<>();
 
@@ -36,7 +36,7 @@ public final class ShopHandler {
 	private final NamespacedKey buyPriceKey;
 	private final NamespacedKey sellPriceKey;
 
-	public ShopHandler(Plugin plugin) {
+	public ShopRepository(Plugin plugin) {
 		this.plugin = plugin;
 
 		this.ownerKey = new NamespacedKey(plugin, "owner");

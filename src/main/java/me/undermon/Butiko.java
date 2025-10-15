@@ -16,7 +16,7 @@ import me.undermon.listeners.PlayerTransacation;
 import me.undermon.listeners.PlayerViewShop;
 import me.undermon.listeners.ShopFrameDestroyed;
 import me.undermon.listeners.ShopFrameLoadsOrUnloads;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
 
@@ -26,7 +26,7 @@ public final class Butiko extends JavaPlugin {
 	private Configuration configuration;
 	private Economy economy;
 	private Messages messages;
-	private ShopHandler shopHandler = new ShopHandler(this);
+	private ShopRepository shopRepository = new ShopRepository(this);
 	
 	@Override
 	public void onEnable() {
@@ -44,7 +44,7 @@ public final class Butiko extends JavaPlugin {
 		this.configuration = new Configuration(this);
 		this.registerListeners();
 
-		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopHandler, this.configuration, this.messages, this.economy);
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopRepository, this.configuration, this.messages, this.economy);
 
 		this.getCommand("shop").setExecutor(shopCommand);
 		this.getCommand("shop").setTabCompleter(shopCommand);
@@ -63,10 +63,10 @@ public final class Butiko extends JavaPlugin {
 
 	private void registerListeners() {
 		Listener[] listeners = new Listener[] {
-			new PlayerViewShop(this.shopHandler, this.messages),
-			new ShopFrameLoadsOrUnloads(this.shopHandler),
-			new ShopFrameDestroyed(this.shopHandler),
-			new PlayerTransacation(this.shopHandler, this.economy, this.messages)
+			new PlayerViewShop(this.shopRepository, this.messages),
+			new ShopFrameLoadsOrUnloads(this.shopRepository),
+			new ShopFrameDestroyed(this.shopRepository),
+			new PlayerTransacation(this.shopRepository, this.economy, this.messages)
 		};
 
 		for (Listener listener : listeners) {

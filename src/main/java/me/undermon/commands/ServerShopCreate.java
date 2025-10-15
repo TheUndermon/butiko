@@ -11,15 +11,15 @@ import org.bukkit.entity.Player;
 
 import me.undermon.Messages;
 import me.undermon.shop.ServerShop;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 
 class ServerShopCreate extends ShopCreate {
 
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 
-	protected ServerShopCreate(ShopHandler shopHandler, Messages messages) {
+	protected ServerShopCreate(ShopRepository shopRepository, Messages messages) {
 		super("server", messages);
-		this.shopHandler = shopHandler;
+		this.shopRepository = shopRepository;
 	}
 
 	@Override
@@ -34,7 +34,7 @@ class ServerShopCreate extends ShopCreate {
 
 	@Override
 	void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-		this.shopHandler.createServerShop(itemFrame, amount, buyPrice, sellPrice);
+		this.shopRepository.createServerShop(itemFrame, amount, buyPrice, sellPrice);
 	}
 
 	@Override
@@ -49,6 +49,6 @@ class ServerShopCreate extends ShopCreate {
 
 	@Override
 	boolean hasShopAlreadyPresent(ItemFrame itemFrame) {
-		return this.shopHandler.getShop(itemFrame).isPresent();
+		return this.shopRepository.getShop(itemFrame).isPresent();
 	}
 }

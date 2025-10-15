@@ -12,20 +12,20 @@ import org.bukkit.entity.Player;
 import me.undermon.Configuration;
 import me.undermon.Messages;
 import me.undermon.shop.PlayerShop;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
 class PlayerShopCreate extends ShopCreate {
 
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 	private Economy economy;
 	private Configuration configuration;
 
-	protected PlayerShopCreate(ShopHandler shopHandler, Messages messages, Configuration configuration, Economy economy) {
+	protected PlayerShopCreate(ShopRepository shopRepository, Messages messages, Configuration configuration, Economy economy) {
 		super("player", messages);
-		this.shopHandler = shopHandler;
+		this.shopRepository = shopRepository;
 		this.configuration = configuration;
 		this.economy = economy;
 	}
@@ -42,7 +42,7 @@ class PlayerShopCreate extends ShopCreate {
 
 	@Override
 	void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-		this.shopHandler.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
+		this.shopRepository.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
 	}
 
 	@Override
@@ -59,7 +59,7 @@ class PlayerShopCreate extends ShopCreate {
 
 	@Override
 	boolean hasShopAlreadyPresent(ItemFrame itemFrame) {
-		return this.shopHandler.getShop(itemFrame).isPresent();
+		return this.shopRepository.getShop(itemFrame).isPresent();
 	}
 	
 }

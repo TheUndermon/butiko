@@ -11,14 +11,14 @@ import org.bukkit.event.Listener;
 
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import me.undermon.Messages;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 
 public final class PlayerViewShop implements Listener {
 	private Messages messages;
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 
-	public PlayerViewShop(ShopHandler shopHandler , Messages messages) {
-		this.shopHandler = shopHandler;
+	public PlayerViewShop(ShopRepository shopRepository , Messages messages) {
+		this.shopRepository = shopRepository;
 		this.messages = messages;
 	}
 
@@ -28,7 +28,7 @@ public final class PlayerViewShop implements Listener {
 			return;
 		}
 
-		this.shopHandler.getShop(event.getItemFrame()).ifPresent(shop -> {
+		this.shopRepository.getShop(event.getItemFrame()).ifPresent(shop -> {
 			event.setCancelled(true);
 			event.getPlayer().sendActionBar(this.messages.shopDisplay(shop, event.getPlayer().locale()));
 		});

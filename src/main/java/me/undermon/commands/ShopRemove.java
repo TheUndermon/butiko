@@ -16,18 +16,18 @@ import org.bukkit.entity.Player;
 import me.undermon.Messages;
 import me.undermon.shop.PlayerShop;
 import me.undermon.shop.Shop;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 import me.undermon.undrlib.commands.Command;
 import me.undermon.undrlib.commands.Inputs;
 
 final class ShopRemove extends Command {
 
 	private Messages messages;
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 
-	protected ShopRemove(ShopHandler shopHandler, Messages messages) {
+	protected ShopRemove(ShopRepository shopRepository, Messages messages) {
 		super("remove");
-		this.shopHandler = shopHandler;
+		this.shopRepository = shopRepository;
 		this.messages = messages;
 	}
 
@@ -42,7 +42,7 @@ final class ShopRemove extends Command {
 			return;
 		}
 
-		Optional<Shop> possibleShop = this.shopHandler.getShop((ItemFrame) target);
+		Optional<Shop> possibleShop = this.shopRepository.getShop((ItemFrame) target);
 
 		if (possibleShop.isEmpty()) {
 			player.sendMessage(this.messages.mustLookAtShop(player.locale()));
@@ -62,7 +62,7 @@ final class ShopRemove extends Command {
 
 		if (success) {
 			player.sendMessage(this.messages.shopRemoved(player.locale()));
-			this.shopHandler.remove(possibleShop.get());
+			this.shopRepository.remove(possibleShop.get());
 			
 		} else {
 			player.sendMessage(this.messages.notAllowed(player.locale()));

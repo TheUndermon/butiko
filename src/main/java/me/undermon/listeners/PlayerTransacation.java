@@ -18,17 +18,17 @@ import me.undermon.Messages;
 import me.undermon.shop.IllegalShopException;
 import me.undermon.shop.Shop;
 import me.undermon.shop.Shop.Transaction;
-import me.undermon.shop.ShopHandler;
+import me.undermon.shop.ShopRepository;
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 
 public final class PlayerTransacation implements Listener {
 	private Economy economy;
 	private Messages messages;
-	private ShopHandler shopHandler;
+	private ShopRepository shopRepository;
 
-	public PlayerTransacation(ShopHandler shopHandler , Economy economy, Messages messages) {
-		this.shopHandler = shopHandler;
+	public PlayerTransacation(ShopRepository shopRepository , Economy economy, Messages messages) {
+		this.shopRepository = shopRepository;
 		this.economy = economy;
 		this.messages = messages;
 	}
@@ -41,7 +41,7 @@ public final class PlayerTransacation implements Listener {
 			return;
 		}
 
-		this.shopHandler.getShop(event.getItemFrame()).ifPresent(shop -> {
+		this.shopRepository.getShop(event.getItemFrame()).ifPresent(shop -> {
 			event.setCancelled(true);
 			Transaction response;
 			
@@ -55,7 +55,7 @@ public final class PlayerTransacation implements Listener {
 				client.sendActionBar(this.getMessageFor(response, shop, client.locale()));
 
 			} catch (IllegalShopException e) {
-				this.shopHandler.remove(shop);
+				this.shopRepository.remove(shop);
 			}
 		});
 	}
