@@ -15,7 +15,6 @@ import org.bukkit.event.Listener;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent.ItemFrameChangeAction;
 import me.undermon.Messages;
-import me.undermon.shop.IllegalShopException;
 import me.undermon.shop.Shop;
 import me.undermon.shop.Shop.Transaction;
 import me.undermon.shop.ShopRepository;
@@ -41,20 +40,16 @@ public final class PlayerTransacation implements Listener {
 			return;
 		}
 
-		this.shopRepository.getShop(event.getItemFrame()).ifPresent(shop -> {
+		this.shopRepository.getShop(event.getItemFrame()).ifPresent((var shop) -> {
 			event.setCancelled(true);
-			Transaction response;
 			
-			try {
-				if (event.getAction() == ItemFrameChangeAction.REMOVE) {
-					response = shop.sell(client, economy);
-				} else {
-					response = shop.buy(client, economy);
-				}
+			boolean isLeftClick = event.getAction() == ItemFrameChangeAction.REMOVE;
+			var response = (isLeftClick) ? shop.sell(client, economy) : shop.buy(client, economy);
 
-				client.sendActionBar(this.getMessageFor(response, shop, client.locale()));
 
-			} catch (IllegalShopException e) {
+			client.sendActionBar(this.getMessageFor(response, shop, client.locale()));
+
+			if (response == Transaction.INVALID_SHOP) {
 				this.shopRepository.remove(shop);
 			}
 		});
@@ -72,6 +67,7 @@ public final class PlayerTransacation implements Listener {
 			case SHOP_INSUFFICIENT_FUNDS -> this.messages.shopInsuffientFunds(locale);
 			case SHOP_INSUFFICIENT_SPACE -> this.messages.shopInsuffientSpace(locale);
 			case SHOP_INSUFFICIENT_STOCK -> this.messages.shopInsuffientItems(locale);
+			case INVALID_SHOP -> this.messages.transactionFailed(locale);
 			case UNKNOWN_FAILURE -> this.messages.transactionFailed(locale);
 		};
 	}

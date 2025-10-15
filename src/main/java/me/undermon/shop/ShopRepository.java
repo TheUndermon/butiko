@@ -65,15 +65,15 @@ public final class ShopRepository {
 		boolean hasValidHoldingBlock = PlayerShop.isHolderBlockValid(itemFrame);
 
 		if (!hasItemInItemframe) {
-			throw new IllegalShopException("Itemframe must contain an item");
+			throw new IllegalArgumentException("Itemframe must contain an item");
 		} else if (!hasValidHoldingBlock) {
-			throw new IllegalShopException("Block holding itemframe is not valid");
+			throw new IllegalArgumentException("Block holding itemframe is not valid");
 		} else if (!pricesArePositive) {
-			throw new IllegalShopException("Prices must be positive");
+			throw new IllegalArgumentException("Prices must be positive");
 		} else if (!isValidAmount) {
-			throw new IllegalShopException("Amount is not valid");
+			throw new IllegalArgumentException("Amount is not valid");
 		} else if (this.getShop(itemFrame).isPresent()) {
-			throw new IllegalShopException("Itemframe is already a shop");
+			throw new IllegalArgumentException("Itemframe is already a shop");
 		}
 
 		var container = itemFrame.getPersistentDataContainer();
@@ -101,15 +101,15 @@ public final class ShopRepository {
 		boolean hasValidHoldingBlock = ServerShop.isHolderBlockValid(itemFrame);
 
 		if (!hasItemInItemframe) {
-			throw new IllegalShopException("Itemframe must contain an item");
+			throw new IllegalArgumentException("Itemframe must contain an item");
 		} else if (!hasValidHoldingBlock) {
-			throw new IllegalShopException("Block holding itemframe is not valid");
+			throw new IllegalArgumentException("Block holding itemframe is not valid");
 		} else if (!pricesArePositive) {
-			throw new IllegalShopException("Prices must be positive");
+			throw new IllegalArgumentException("Prices must be positive");
 		} else if (!isValidAmount) {
-			throw new IllegalShopException("Amount is not valid");
+			throw new IllegalArgumentException("Amount is not valid");
 		} else if (this.getShop(itemFrame).isPresent()) {
-			throw new IllegalShopException("Itemframe is already a shop");
+			throw new IllegalArgumentException("Itemframe is already a shop");
 		}
 
 		var container = itemFrame.getPersistentDataContainer();

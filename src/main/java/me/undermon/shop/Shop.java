@@ -53,6 +53,7 @@ public abstract class Shop {
 		CLIENT_INSUFFICIENT_FUNDS,
 		CLIENT_INSUFFICIENT_SPACE,
 		CLIENT_INSUFFICIENT_ITEMS,
+		INVALID_SHOP,
 		UNKNOWN_FAILURE;
 
 		public boolean isSuccess() {
@@ -118,9 +119,9 @@ public abstract class Shop {
 		return response;
 	}
 
-	public final Transaction sell(Player client, Economy economy) throws IllegalShopException {
+	public final Transaction sell(Player client, Economy economy) {
 		if (!this.isValid()) {
-			throw new IllegalShopException();
+			return Transaction.INVALID_SHOP;
 		}
 
 		if (this.sellPrice == 0) {
