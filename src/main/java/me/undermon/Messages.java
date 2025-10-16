@@ -21,7 +21,6 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
-import me.undermon.shop.PlayerShop;
 import me.undermon.shop.Shop;
 import me.undermon.undrlib.localization.LocalizedMessages;
 import net.kyori.adventure.text.Component;
@@ -103,12 +102,10 @@ public final class Messages extends LocalizedMessages {
 			color(NamedTextColor.GOLD);
 	}
 
-	private Component shopOwnerComponent(Shop shop) {
-		if (shop instanceof PlayerShop playerShop) {
-			return Component.text(playerShop.owner().getName()).append(DISPLAY_SEPARATOR).color(NamedTextColor.AQUA);
-		} else {
-			return Component.empty();
-		}
+	private Component shopOwnerComponent(Shop shop) {		
+		return shop.getOwnerName().
+			map((name) -> Component.text(name).append(DISPLAY_SEPARATOR).color(NamedTextColor.AQUA)).
+			orElse(Component.empty());
 	}
 
 	public Component shopDisplay(Shop shop, Locale locale) {

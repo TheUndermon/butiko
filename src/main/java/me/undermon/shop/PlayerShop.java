@@ -7,6 +7,7 @@
 package me.undermon.shop;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.bukkit.OfflinePlayer;
@@ -59,10 +60,6 @@ public final class PlayerShop extends Shop {
 
 	private static boolean isAllowedContainer(Container container) {
 		return container instanceof Chest || container instanceof Barrel || container instanceof ShulkerBox;
-	}
-
-	public final OfflinePlayer owner() {
-		return this.owner;
 	}
 
 	@Override
@@ -121,4 +118,22 @@ public final class PlayerShop extends Shop {
 		}
 	}
 
+	@Override
+	public boolean isOwner(Object object) {
+		if (object instanceof OfflinePlayer player) {
+			return this.owner.getUniqueId().equals(player.getUniqueId());
+		} else {
+			return false;
+		}
+	}
+	
+	@Override
+	protected Object getOwner() {
+		return this.owner;
+	}
+
+	@Override
+	public Optional<String> getOwnerName() {
+		return Optional.ofNullable(this.owner.getName());
+	}
 }

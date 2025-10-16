@@ -6,6 +6,7 @@
 
 package me.undermon.shop;
 
+import java.util.Optional;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -14,6 +15,7 @@ import org.bukkit.plugin.Plugin;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
+import org.bukkit.Server;
 
 public final class ServerShop extends Shop {
 
@@ -60,6 +62,21 @@ public final class ServerShop extends Shop {
 
 			return Transaction.UNKNOWN_FAILURE;
 		}
+	}
+
+	@Override
+	public boolean isOwner(Object object) {
+		return (object instanceof Server);
+	}
+
+	@Override
+	protected Object getOwner() {
+		return null;
+	}
+
+	@Override
+	public Optional<String> getOwnerName() {
+		return Optional.empty(); 
 	}
 
 }
