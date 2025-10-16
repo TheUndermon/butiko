@@ -6,21 +6,29 @@
 
 package me.undermon;
 
+import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.undermon.commands.ShopTabExecutor;
-import me.undermon.listeners.PlayerTransacation;
-import me.undermon.listeners.PlayerViewShop;
-import me.undermon.listeners.ShopFrameDestroyed;
-import me.undermon.listeners.ShopFrameLoadsOrUnloads;
+import me.undermon.shop.Shop;
 import me.undermon.shop.ShopRepository;
 import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 
-public final class Butiko extends JavaPlugin {
+public final class Butiko extends JavaPlugin implements Listener {
 	private static final int BSTATS_ID = 19924;
 
 	private Configuration configuration;
@@ -42,7 +50,8 @@ public final class Butiko extends JavaPlugin {
 	
 		this.messages = new Messages(this, this.economy::format);
 		this.configuration = new Configuration(this);
-		this.registerListeners();
+		this.getServer().getPluginManager().registerEvents(this, this);
+
 
 		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopRepository, this.configuration, this.messages, this.economy);
 
@@ -61,22 +70,74 @@ public final class Butiko extends JavaPlugin {
 		);
 	}
 
-	private void registerListeners() {
-		Listener[] listeners = new Listener[] {
-			new PlayerViewShop(this.shopRepository, this.messages),
-			new ShopFrameLoadsOrUnloads(this.shopRepository),
-			new ShopFrameDestroyed(this.shopRepository),
-			new PlayerTransacation(this.shopRepository, this.economy, this.messages)
-		};
-
-		for (Listener listener : listeners) {
-			this.getServer().getPluginManager().registerEvents(listener, this);
-		}
-	}
-
 	private Economy getEconomy() {
 		var serviceProvider = this.getServer().getServicesManager().getRegistration(Economy.class);
 
 		return (serviceProvider != null) ? serviceProvider.getProvider() : null;
+	}
+	
+	@EventHandler(ignoreCancelled = true)
+	public void onTransaction(PlayerItemFrameChangeEvent event) {
+		Player client = event.getPlayer();
+
+		if (!client.isSneaking()) {
+			return;
+		}
+
+		this.shopRepository.getShop(event.getItemFrame()).ifPresent((var shop) -> {
+			event.setCancelled(true);
+			
+			boolean isLeftClick = event.getAction() == PlayerItemFrameChangeEvent.ItemFrameChangeAction.REMOVE;
+			var response = (isLeftClick) ? shop.sell(client, economy) : shop.buy(client, economy);
+
+
+			client.sendActionBar(this.messages.getMessageFor(response, shop, client.locale()));
+
+			if (response == Shop.Transaction.INVALID_SHOP) {
+				this.shopRepository.remove(shop);
+			}
+		});
+	}
+	
+	@EventHandler(ignoreCancelled = true)
+	public void onPlayerViewsShop(PlayerItemFrameChangeEvent event) {
+		if (event.getPlayer().isSneaking()) {
+			return;
+		}
+
+		this.shopRepository.getShop(event.getItemFrame()).ifPresent(shop -> {
+			event.setCancelled(true);
+			event.getPlayer().sendActionBar(this.messages.shopDisplay(shop, event.getPlayer().locale()));
+		});
+	}
+	
+	@EventHandler(ignoreCancelled = true)
+	public void removeOnFrameBreak(HangingBreakEvent event) {
+		if (event.getEntity() instanceof ItemFrame itemFrame) {
+			this.shopRepository.getShop(itemFrame).ifPresent(this.shopRepository::remove);
+		}
+	}
+
+	private void applyToShops(List<Entity> entities, Consumer<Shop> action) {
+		entities.stream().
+			filter(ItemFrame.class::isInstance).
+			map(ItemFrame.class::cast).
+			map(itemframe -> this.shopRepository.getShop(itemframe)).
+			filter(Optional::isPresent).
+			map(Optional::get).
+			forEach(action::accept);
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onShopItemFrameLoad(EntitiesLoadEvent event) {
+		applyToShops(event.getEntities(), Shop::startParticles);	
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onShopItemFrameUnload(EntitiesUnloadEvent event) {
+		applyToShops(event.getEntities(), shop -> {
+			shop.stopParticles();
+			this.shopRepository.removeFromCache(shop);
+		});
 	}
 }
