@@ -59,6 +59,8 @@ public final class Butiko extends JavaPlugin implements Listener {
 		this.getCommand("shop").setTabCompleter(shopCommand);
 
 		this.startMetrics();
+		
+		this.getLogger().info("Butiko started succesfully.");
 	}
 
 	private void startMetrics() {
