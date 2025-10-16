@@ -18,6 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import me.undermon.commands.ShopTabExecutor;
 import me.undermon.shop.Shop;
 import me.undermon.shop.ShopRepository;
+import me.undermon.shop.TransactionResult;
 import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.entity.Entity;
@@ -90,12 +91,12 @@ public final class Butiko extends JavaPlugin implements Listener {
 			event.setCancelled(true);
 			
 			boolean isLeftClick = event.getAction() == PlayerItemFrameChangeEvent.ItemFrameChangeAction.REMOVE;
-			var response = (isLeftClick) ? shop.sell(client, economy) : shop.buy(client, economy);
+			TransactionResult response = (isLeftClick) ? shop.sell(client, economy) : shop.buy(client, economy);
 
 
-			client.sendActionBar(this.messages.getMessageFor(response, shop, client.locale()));
+			client.sendActionBar(this.messages.getMessageFor(response, client.locale()));
 
-			if (response == Shop.Transaction.INVALID_SHOP) {
+			if (response.status() == TransactionResult.TransactionStatus.INVALID_SHOP) {
 				this.shopRepository.remove(shop);
 			}
 		});

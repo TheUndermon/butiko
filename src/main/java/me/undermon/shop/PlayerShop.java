@@ -63,12 +63,12 @@ public final class PlayerShop extends Shop {
 	}
 
 	@Override
-	protected Transaction onBuy(Player client, Economy economy) {
+	protected TransactionResult onBuy(Player client, Economy economy) {
 
 		EconomyResponse depositOwner = economy.depositPlayer(this.owner, this.buyPrice);
 
 		if (depositOwner.type != ResponseType.SUCCESS) {
-			return Transaction.UNKNOWN_FAILURE;
+			return TransactionResult.unknownFailure(this);
 		}
 
 		EconomyResponse withdrawFromClient = economy.withdrawPlayer(client, this.buyPrice);
@@ -77,23 +77,23 @@ public final class PlayerShop extends Shop {
 			client.getInventory().addItem(new ItemStack(this.product));
 			this.getInventory().removeItem(this.product);
 
-			return Transaction.BOUGHT_SUCCESFULLY;
+			return TransactionResult.boughtSuccessfuly(this);
 
 		} else {
 			economy.withdrawPlayer(this.owner, this.buyPrice);
-			return Transaction.UNKNOWN_FAILURE;
+			return TransactionResult.unknownFailure(this);
 		}
 	}
 
 	@Override
-	protected Transaction onSell(Player client, Economy economy) {
+	protected TransactionResult onSell(Player client, Economy economy) {
 
 		if (!economy.has(this.owner, this.sellPrice)) {
-			return Transaction.SHOP_INSUFFICIENT_FUNDS;
+			return TransactionResult.shopInsufficientFunds(this);
 		}
 
 		if (Shop.capacityOf(this.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
-			return Transaction.SHOP_INSUFFICIENT_SPACE;
+			return TransactionResult.shopInsufficientSpace(this);
 		}
 
 		EconomyResponse depositToClient = economy.depositPlayer(client, this.sellPrice);
@@ -104,7 +104,7 @@ public final class PlayerShop extends Shop {
 			
 			this.getInventory().addItem(new ItemStack(this.product));
 
-			return Transaction.SOLD_SUCCESFULLY;
+			return TransactionResult.soldSuccessfuly(this);
 		} else {
 			if (depositToClient.type == ResponseType.SUCCESS) {
 				economy.withdrawPlayer(client, this.sellPrice);
@@ -114,7 +114,7 @@ public final class PlayerShop extends Shop {
 				economy.depositPlayer(this.owner, this.sellPrice);
 			}
 
-			return Transaction.UNKNOWN_FAILURE;
+			return TransactionResult.unknownFailure(this);
 		}
 	}
 

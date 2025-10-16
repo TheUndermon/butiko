@@ -38,29 +38,29 @@ public final class ServerShop extends Shop {
 	}
 
 	@Override
-	protected Transaction onBuy(Player client, Economy economy) {
+	protected TransactionResult onBuy(Player client, Economy economy) {
 		EconomyResponse withdrawFromClient = economy.withdrawPlayer(client, this.buyPrice);
 
 		if (withdrawFromClient.type == ResponseType.SUCCESS) {			
 			client.getInventory().addItem(this.product());
 
-			return Transaction.BOUGHT_SUCCESFULLY;
+			return TransactionResult.boughtSuccessfuly(this);
 		} else {
-			return Transaction.UNKNOWN_FAILURE;
+			return TransactionResult.unknownFailure(this);
 		}
 	}
 
 	@Override
-	protected Transaction onSell(Player client, Economy economy) {
+	protected TransactionResult onSell(Player client, Economy economy) {
 		EconomyResponse depositToClient = economy.depositPlayer(client, this.sellPrice);
 
 		if (depositToClient.type == ResponseType.SUCCESS) {
 			client.getInventory().removeItem(this.product);
 
-			return Transaction.SOLD_SUCCESFULLY;
+			return TransactionResult.soldSuccessfuly(this);
 		} else {
 
-			return Transaction.UNKNOWN_FAILURE;
+			return TransactionResult.unknownFailure(this);
 		}
 	}
 

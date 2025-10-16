@@ -50,34 +50,15 @@ public abstract class Shop {
 		this.sellPrice = sellPrice;
 	}
 
-	public enum Transaction {
-		SOLD_SUCCESFULLY,
-		BOUGHT_SUCCESFULLY,
-		BUY_ONLY,
-		SELL_ONLY,
-		SHOP_INSUFFICIENT_STOCK,
-		SHOP_INSUFFICIENT_FUNDS,
-		SHOP_INSUFFICIENT_SPACE,
-		CLIENT_INSUFFICIENT_FUNDS,
-		CLIENT_INSUFFICIENT_SPACE,
-		CLIENT_INSUFFICIENT_ITEMS,
-		INVALID_SHOP,
-		UNKNOWN_FAILURE;
-
-		public boolean isSuccess() {
-			return this.equals(SOLD_SUCCESFULLY) || this.equals(BOUGHT_SUCCESFULLY);
-		}
-	}
-
 	ItemFrame getItemFrame() {
 		return itemFrame;
 	}
 
 	protected abstract boolean hasValidHoldingBlock();
 
-	protected abstract Transaction onBuy(Player client, Economy economy);
+	protected abstract TransactionResult onBuy(Player client, Economy economy);
 
-	protected abstract Transaction onSell(Player client, Economy economy);
+	protected abstract TransactionResult onSell(Player client, Economy economy);
 
 	protected abstract int onStock();
 	
@@ -103,28 +84,28 @@ public abstract class Shop {
 		}
 	}
 
-	public final Transaction buy(Player client, Economy economy)  {
+	public final TransactionResult buy(Player client, Economy economy)  {
 		if (!this.isValid()) {
-			return Transaction.SHOP_INSUFFICIENT_STOCK;
+			return TransactionResult.shopInsufficientStock(this);
 		}
 
 		if (this.buyPrice() == 0) {
-			return Transaction.SELL_ONLY;
+			return TransactionResult.sellOnly(this);
 		}
 
 		if (this.onStock() == 0) {
-			return Transaction.SHOP_INSUFFICIENT_STOCK;
+			return TransactionResult.shopInsufficientStock(this);
 		}
 
 		if (!economy.has(client, this.buyPrice)) {
-			return Transaction.CLIENT_INSUFFICIENT_FUNDS;
+			return TransactionResult.clientInsufficientFunds(this);
 		}
 
 		if (Shop.capacityOf(client.getInventory().getStorageContents(), this.product) < this.product.getAmount()) {
-			return Transaction.CLIENT_INSUFFICIENT_SPACE;
+			return TransactionResult.clientInsufficientSpace(this);
 		}
 
-		Transaction response = this.onBuy(client, economy);
+		TransactionResult response = this.onBuy(client, economy);
 		
 		if (response.isSuccess()) {
 			this.itemFrame.getWorld().playSound(BUY_SOUND, this.itemFrame);
@@ -133,20 +114,20 @@ public abstract class Shop {
 		return response;
 	}
 
-	public final Transaction sell(Player client, Economy economy) {
+	public final TransactionResult sell(Player client, Economy economy) {
 		if (!this.isValid()) {
-			return Transaction.INVALID_SHOP;
+			return TransactionResult.invalidShop(this);
 		}
 
 		if (this.sellPrice == 0) {
-			return Transaction.BUY_ONLY;
+			return TransactionResult.buyOnly(this);
 		}
 
 		if (!client.getInventory().containsAtLeast(this.product, this.product.getAmount())) {
-			return Transaction.CLIENT_INSUFFICIENT_ITEMS;
+			return TransactionResult.clientInsufficientItems(this);
 		}
 
-		Transaction response = this.onSell(client, economy);
+		TransactionResult response = this.onSell(client, economy);
 		
 		if (response.isSuccess()) {
 			this.itemFrame.getWorld().playSound(SELL_SOUND, this.itemFrame);			

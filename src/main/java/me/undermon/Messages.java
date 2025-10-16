@@ -22,14 +22,13 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
 import me.undermon.shop.Shop;
+import me.undermon.shop.TransactionResult;
 import me.undermon.undrlib.localization.LocalizedMessages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-
-import static me.undermon.shop.Shop.Transaction.*;
 
 public final class Messages extends LocalizedMessages {
 	
@@ -164,10 +163,10 @@ public final class Messages extends LocalizedMessages {
 		};
 	}
 	
-	public final Component getMessageFor(Shop.Transaction transaction, Shop shop, Locale locale) {
-		return switch (transaction) {
-			case BOUGHT_SUCCESFULLY -> this.boughtSuccesfully(shop, locale);
-			case SOLD_SUCCESFULLY -> this.soldSuccesfully(shop, locale);
+	public final Component getMessageFor(TransactionResult result, Locale locale) {
+		return switch (result.status()) {
+			case BOUGHT_SUCCESFULLY -> this.boughtSuccesfully(result.shop(), locale);
+			case SOLD_SUCCESFULLY -> this.soldSuccesfully(result.shop(), locale);
 			case BUY_ONLY -> this.shopOnlyBuys(locale);
 			case SELL_ONLY -> this.shopOnlySells(locale);
 			case CLIENT_INSUFFICIENT_FUNDS -> this.clientInsuffientFunds(locale);
