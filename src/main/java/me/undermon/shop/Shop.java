@@ -6,7 +6,11 @@
 
 package me.undermon.shop;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import org.bukkit.Material;
@@ -19,6 +23,9 @@ import org.bukkit.plugin.Plugin;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.block.BlockFace;
 
 public abstract class Shop {
 
@@ -153,12 +160,54 @@ public abstract class Shop {
 		return new ItemStack(this.product);
 	}
 
+
+	private static final Map<UUID, Integer> ACTIVE_PARTICLES = new HashMap<>();
+	private static final Random RANDOM = new Random();
+	private static final int PARTICLE_TIME_INTERVAL = 20;
+	
 	public final void startParticles() {
-		ShopParticle.start(this.itemFrame, this.plugin);
+		Location itemFramelocation = this.itemFrame.getLocation();
+		BlockFace facing = this.itemFrame.getFacing();
+
+		final double offsetRatio = 0.15;
+		
+		final double offSetX = facing.getModX() * offsetRatio;
+		final double offSetY = facing.getModY() * offsetRatio;
+		final double offSetZ = facing.getModZ() * offsetRatio;
+		
+		final double spread = 0.15;
+		
+		double spreadX = facing.getModX() == 0 ? spread : 0.0;
+		double spreadY = facing.getModY() == 0 ? spread : 0.0;
+		double spreadZ = facing.getModZ() == 0 ? spread : 0.0;
+
+		var particleLocation = itemFramelocation.add(offSetX, offSetY, offSetZ);
+		
+		final Runnable task = () -> {
+			itemFramelocation.getWorld().spawnParticle(
+				Particle.COMPOSTER,
+				particleLocation,
+				1,
+				spreadX,
+				spreadY,
+				spreadZ
+			);
+		};
+		
+		final int startDelay = RANDOM.nextInt(0, 21);
+
+		int taskId = this.plugin.getServer().getScheduler().
+			runTaskTimer(this.plugin, task, startDelay, PARTICLE_TIME_INTERVAL).getTaskId();
+		
+		ACTIVE_PARTICLES.put(itemFrame.getUniqueId(), taskId);
 	}
 
 	public final void stopParticles() {
-		ShopParticle.stop(this.itemFrame);
+		if (ACTIVE_PARTICLES.containsKey(this.itemFrame.getUniqueId())) {
+			this.plugin.getServer().getScheduler().cancelTask(ACTIVE_PARTICLES.get(itemFrame.getUniqueId()));
+
+			ACTIVE_PARTICLES.remove(itemFrame.getUniqueId());
+		}
 	}
 
 	static int capacityOf(ItemStack[] storage, ItemStack itemstack) {
