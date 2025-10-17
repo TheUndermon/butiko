@@ -18,8 +18,8 @@ import me.undermon.undrlib.commands.Inputs;
 
 final class ShopRemove extends Command {
 
-	private Messages messages;
-	private ShopRepository shopRepository;
+	private final Messages messages;
+	private final ShopRepository shopRepository;
 
 	protected ShopRemove(ShopRepository shopRepository, Messages messages) {
 		super("remove");
@@ -38,11 +38,12 @@ final class ShopRemove extends Command {
 			return;
 		}
 		
-		this.shopRepository.getShop((ItemFrame) target).ifPresentOrElse(
+		this.shopRepository.find((ItemFrame) target).ifPresentOrElse(
 			(shop) -> {
 				if (shop.isOwner(player) || Permissions.REMOVE_OTHER_PLAYER_SHOP.has(player)) {
 					player.sendMessage(this.messages.shopRemoved(player.locale()));
-					this.shopRepository.remove(shop);
+					this.shopRepository.delete(shop);
+					shop.stopParticles();
 				} else {
 					player.sendMessage(this.messages.notAllowed(player.locale()));
 				}

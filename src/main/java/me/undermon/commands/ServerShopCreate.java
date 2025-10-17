@@ -10,45 +10,28 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
 import me.undermon.Messages;
+import me.undermon.shop.CreationResult;
 import me.undermon.shop.ServerShop;
 import me.undermon.shop.ShopRepository;
+import org.bukkit.plugin.Plugin;
 
 class ServerShopCreate extends ShopCreate {
 
-	private ShopRepository shopRepository;
+	private final Plugin plugin;
 
-	protected ServerShopCreate(ShopRepository shopRepository, Messages messages) {
-		super("server", messages);
-		this.shopRepository = shopRepository;
+	protected ServerShopCreate(Plugin plugin, ShopRepository shopRepository, Messages messages) {
+		super("server", shopRepository, messages);
+		this.plugin = plugin;
 	}
 
 	@Override
-	String createPermission() {
-		return Permissions.CREATE_SERVER_SHOP.getNode();
+	CreationResult createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
+		return ServerShop.create(this.plugin, itemFrame, amount, buyPrice, sellPrice);
 	}
 
 	@Override
-	String feeExemptPermission() {
-		return null;
-	}
-
-	@Override
-	void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-		this.shopRepository.createServerShop(itemFrame, amount, buyPrice, sellPrice);
-	}
-
-	@Override
-	boolean hasValidHoldingBlock(ItemFrame itemFrame) {
-		return ServerShop.isHolderBlockValid(itemFrame);
-	}
-
-	@Override
-	boolean canAffordFee(Player player) {
+	boolean debitFee(Player player) {
 		return true;
 	}
 
-	@Override
-	boolean hasShopAlreadyPresent(ItemFrame itemFrame) {
-		return this.shopRepository.getShop(itemFrame).isPresent();
-	}
 }

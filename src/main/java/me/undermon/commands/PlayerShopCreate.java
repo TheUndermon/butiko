@@ -11,55 +11,33 @@ import org.bukkit.entity.Player;
 
 import me.undermon.Configuration;
 import me.undermon.Messages;
+import me.undermon.shop.CreationResult;
 import me.undermon.shop.PlayerShop;
 import me.undermon.shop.ShopRepository;
 import net.milkbowl.vault.economy.Economy;
-import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
+import org.bukkit.plugin.Plugin;
 
 class PlayerShopCreate extends ShopCreate {
+	private final Economy economy;
+	private final Configuration configuration;
+	private final Plugin plugin;
 
-	private ShopRepository shopRepository;
-	private Economy economy;
-	private Configuration configuration;
-
-	protected PlayerShopCreate(ShopRepository shopRepository, Messages messages, Configuration configuration, Economy economy) {
-		super("player", messages);
-		this.shopRepository = shopRepository;
+	protected PlayerShopCreate(Plugin plugin, ShopRepository shopRepository, Messages messages, Configuration configuration, Economy economy) {
+		super("player", shopRepository, messages);
+		this.plugin = plugin;
 		this.configuration = configuration;
 		this.economy = economy;
 	}
 
 	@Override
-	String createPermission() {
-		return Permissions.CREATE_PLAYER_SHOP.getNode();
+	CreationResult createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
+		return PlayerShop.create(plugin, itemFrame, player, amount, buyPrice, sellPrice);
 	}
 
 	@Override
-	String feeExemptPermission() {
-		return Permissions.PLAYER_SHOP_NO_FEE.getNode();
-	}
-
-	@Override
-	void createShop(Player player, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
-		this.shopRepository.createPlayerShop(itemFrame, player, amount, buyPrice, sellPrice);
-	}
-
-	@Override
-	boolean hasValidHoldingBlock(ItemFrame itemFrame) {
-		return PlayerShop.isHolderBlockValid(itemFrame);
-	}
-
-	@Override
-	boolean canAffordFee(Player player) {
-		EconomyResponse withdrawFromPlayer = this.economy.withdrawPlayer(player, this.configuration.getCreateFee());
-
-		return withdrawFromPlayer.type == ResponseType.SUCCESS;
-	}
-
-	@Override
-	boolean hasShopAlreadyPresent(ItemFrame itemFrame) {
-		return this.shopRepository.getShop(itemFrame).isPresent();
+	boolean debitFee(Player player) {
+		return this.economy.withdrawPlayer(player, this.configuration.getCreateFee()).type == ResponseType.SUCCESS;
 	}
 	
 }

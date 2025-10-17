@@ -6,6 +6,7 @@
 
 package me.undermon.shop;
 
+import java.util.Objects;
 import java.util.Optional;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -15,11 +16,48 @@ import org.bukkit.plugin.Plugin;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
+import org.bukkit.Material;
 import org.bukkit.Server;
 
 public final class ServerShop extends Shop {
 
-	protected ServerShop(Plugin plugin, ItemFrame itemFrame, ItemStack product, double buyPrice, double sellPrice) {
+	public static CreationResult create(Plugin plugin, ItemFrame itemFrame, int amount, double buyPrice, double sellPrice) {
+		Objects.requireNonNull(plugin, "Plugin cannot be null");
+		Objects.requireNonNull(itemFrame, "ItemFrame cannot be null");
+				
+		if (!Shop.getBlockHolding(itemFrame).isSolid()) {
+			return CreationResult.supportBlockNotAllowed();
+		}
+
+		if (itemFrame.getItem().getType() == Material.AIR) {
+			return CreationResult.noProduct();
+		}
+		
+		if (buyPrice <= 0 && sellPrice <= 0) {
+			return CreationResult.notBuyingOrSelling();
+		}
+
+		if (buyPrice != 0 && buyPrice <= sellPrice) {
+			return CreationResult.buyLessThanSellPrice();
+		}
+
+		Shop shop = new ServerShop(
+			plugin,
+			itemFrame,
+			itemFrame.getItem().asQuantity(Shop.getAmountOrFallback(itemFrame.getItem(), amount)),
+			buyPrice,
+			sellPrice
+		);
+		
+		return CreationResult.success(shop);
+	}
+		
+	// Used by ShopRepository
+	public ServerShop(Plugin plugin, ItemFrame itemFrame, byte[] owner, ItemStack product, double buyPrice, double sellPrice) {
+		super(plugin, itemFrame, product, buyPrice, sellPrice);
+	}
+
+	private ServerShop(Plugin plugin, ItemFrame itemFrame, ItemStack product, double buyPrice, double sellPrice) {
 		super(plugin, itemFrame, product, buyPrice, sellPrice);
 	}
 
@@ -70,8 +108,8 @@ public final class ServerShop extends Shop {
 	}
 
 	@Override
-	protected Object getOwner() {
-		return null;
+	protected byte[] getOwner() {
+		return new byte[0];
 	}
 
 	@Override

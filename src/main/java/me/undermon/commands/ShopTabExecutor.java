@@ -16,20 +16,19 @@ import me.undermon.Messages;
 import me.undermon.shop.ShopRepository;
 import me.undermon.undrlib.commands.CommandTabExecutor;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.plugin.Plugin;
 
 public final class ShopTabExecutor extends CommandTabExecutor {
-	private Messages messages;
-	private Configuration configuration;
+	private final Messages messages;
+	private final Configuration configuration;
 
-	public ShopTabExecutor(ShopRepository shopRepository, Configuration configuration, Messages messages, Economy economy) {
+	public ShopTabExecutor(Plugin plugin, ShopRepository shopRepository, Configuration configuration, Messages messages, Economy economy) {
 		this.configuration = configuration;
 		this.messages = messages;
 
-		this.setDefault(new PlayerShopCreate(shopRepository, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
+		this.setDefault(new PlayerShopCreate(plugin, shopRepository, messages, configuration, economy), Permissions.CREATE_PLAYER_SHOP::has);
 
-		this.add(new ServerShopCreate(shopRepository, messages), Permissions.CREATE_SERVER_SHOP::has);
-		
-		this.add(new ShopEdit(shopRepository, messages), sender -> Permissions.CREATE_PLAYER_SHOP.has(sender) || Permissions.CREATE_SERVER_SHOP.has(sender));
+		this.add(new ServerShopCreate(plugin, shopRepository, messages), Permissions.CREATE_SERVER_SHOP::has);
 
 		this.add(
 			new ShopRemove(shopRepository, this.messages),

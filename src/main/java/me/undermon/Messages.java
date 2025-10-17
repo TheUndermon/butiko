@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.DoubleFunction;
+import me.undermon.shop.CreationResult;
 
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
@@ -23,6 +24,7 @@ import org.bukkit.plugin.Plugin;
 
 import me.undermon.shop.Shop;
 import me.undermon.shop.TransactionResult;
+import static me.undermon.shop.TransactionResult.TransactionStatus.*;
 import me.undermon.undrlib.localization.LocalizedMessages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent.Builder;
@@ -177,6 +179,16 @@ public final class Messages extends LocalizedMessages {
 			case SHOP_INSUFFICIENT_STOCK -> this.shopInsuffientItems(locale);
 			case INVALID_SHOP -> this.transactionFailed(locale);
 			case UNKNOWN_FAILURE -> this.transactionFailed(locale);
+		};
+	}
+	
+	public final Component getMessageFor(CreationResult result, Locale locale) {
+		return switch (result.status()) {
+			case NOT_BUYING_OR_SELLING -> this.mustBuyOrSell(locale);
+			case BUY_LESS_THAN_SELL_PRICE -> this.buyPriceMustBeHigherThanSellPrice(locale);
+			case SUCCESS -> this.shopCreated(locale);
+			case SUPPORT_BLOCK_NOT_ALLOWED -> this.containerNotAllowed(locale);
+			case NO_PRODUCT -> this.emptyItemFrame(locale);
 		};
 	}
 

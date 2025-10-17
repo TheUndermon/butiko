@@ -35,7 +35,7 @@ public final class Butiko extends JavaPlugin implements Listener {
 	private Configuration configuration;
 	private Economy economy;
 	private Messages messages;
-	private ShopRepository shopRepository = new ShopRepository(this);
+	private final ShopRepository shopRepository = new ShopRepository(this);
 	
 	@Override
 	public void onEnable() {
@@ -54,7 +54,7 @@ public final class Butiko extends JavaPlugin implements Listener {
 		this.getServer().getPluginManager().registerEvents(this, this);
 
 
-		CommandTabExecutor shopCommand = new ShopTabExecutor(this.shopRepository, this.configuration, this.messages, this.economy);
+		CommandTabExecutor shopCommand = new ShopTabExecutor(this, this.shopRepository, this.configuration, this.messages, this.economy);
 
 		this.getCommand("shop").setExecutor(shopCommand);
 		this.getCommand("shop").setTabCompleter(shopCommand);
@@ -87,7 +87,7 @@ public final class Butiko extends JavaPlugin implements Listener {
 			return;
 		}
 
-		this.shopRepository.getShop(event.getItemFrame()).ifPresent((var shop) -> {
+		this.shopRepository.find(event.getItemFrame()).ifPresent(shop -> {
 			event.setCancelled(true);
 			
 			boolean isLeftClick = event.getAction() == PlayerItemFrameChangeEvent.ItemFrameChangeAction.REMOVE;
@@ -97,7 +97,8 @@ public final class Butiko extends JavaPlugin implements Listener {
 			client.sendActionBar(this.messages.getMessageFor(response, client.locale()));
 
 			if (response.status() == TransactionResult.TransactionStatus.INVALID_SHOP) {
-				this.shopRepository.remove(shop);
+				shop.stopParticles();
+				this.shopRepository.delete(shop);
 			}
 		});
 	}
@@ -108,7 +109,7 @@ public final class Butiko extends JavaPlugin implements Listener {
 			return;
 		}
 
-		this.shopRepository.getShop(event.getItemFrame()).ifPresent(shop -> {
+		this.shopRepository.find(event.getItemFrame()).ifPresent(shop -> {
 			event.setCancelled(true);
 			event.getPlayer().sendActionBar(this.messages.shopDisplay(shop, event.getPlayer().locale()));
 		});
@@ -117,15 +118,20 @@ public final class Butiko extends JavaPlugin implements Listener {
 	@EventHandler(ignoreCancelled = true)
 	public void removeOnFrameBreak(HangingBreakEvent event) {
 		if (event.getEntity() instanceof ItemFrame itemFrame) {
-			this.shopRepository.getShop(itemFrame).ifPresent(this.shopRepository::remove);
+			this.shopRepository.find(itemFrame).ifPresent(
+				shop -> {
+					shop.stopParticles();
+					this.shopRepository.delete(shop);
+				}
+			);
 		}
 	}
 
-	private void applyToShops(List<Entity> entities, Consumer<Shop> action) {
+	private void applyOnlyToShops(List<Entity> entities, Consumer<Shop> action) {
 		entities.stream().
 			filter(ItemFrame.class::isInstance).
 			map(ItemFrame.class::cast).
-			map(itemframe -> this.shopRepository.getShop(itemframe)).
+			map(this.shopRepository::find).
 			filter(Optional::isPresent).
 			map(Optional::get).
 			forEach(action::accept);
@@ -133,14 +139,16 @@ public final class Butiko extends JavaPlugin implements Listener {
 
 	@EventHandler(ignoreCancelled = true)
 	public void onShopItemFrameLoad(EntitiesLoadEvent event) {
-		applyToShops(event.getEntities(), Shop::startParticles);	
+		applyOnlyToShops(event.getEntities(), Shop::startParticles);	
 	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void onShopItemFrameUnload(EntitiesUnloadEvent event) {
-		applyToShops(event.getEntities(), shop -> {
-			shop.stopParticles();
-			this.shopRepository.removeFromCache(shop);
-		});
+		applyOnlyToShops(event.getEntities(),
+			shop -> {
+				shop.stopParticles();
+				this.shopRepository.unchache(shop);
+			}
+		);
 	}
 }

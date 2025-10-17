@@ -66,7 +66,11 @@ public abstract class Shop {
 	
 	public abstract Optional<String> getOwnerName();
 	
-	protected abstract Object getOwner();
+	protected abstract byte[] getOwner();
+	
+	protected static int getAmountOrFallback(ItemStack itemStack, int amount) {
+		return (amount <= 0 || amount > itemStack.getMaxStackSize()) ? itemStack.getMaxStackSize() : amount;
+	}
 	
 	public boolean isValid() {
 		return (

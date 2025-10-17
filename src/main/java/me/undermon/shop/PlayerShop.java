@@ -6,6 +6,9 @@
 
 package me.undermon.shop;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -24,12 +27,53 @@ import org.bukkit.plugin.Plugin;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
+import org.bukkit.Material;
+import org.bukkit.util.io.BukkitObjectInputStream;
+import org.bukkit.util.io.BukkitObjectOutputStream;
 
 public final class PlayerShop extends Shop {
 
 	private final OfflinePlayer owner;
 
-	protected PlayerShop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice) {
+	public static CreationResult create(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, int amount, double buyPrice, double sellPrice) {
+		Objects.requireNonNull(plugin, "Plugin cannot be null");
+		Objects.requireNonNull(itemFrame, "ItemFrame cannot be null");
+		
+		if (itemFrame.getItem().getType() == Material.AIR) {
+			return CreationResult.noProduct();
+		}
+		
+		if (!PlayerShop.isHolderBlockValid(itemFrame)) {
+			return CreationResult.supportBlockNotAllowed();
+		}
+		
+		if (buyPrice <= 0 && sellPrice <= 0) {
+			return CreationResult.notBuyingOrSelling();
+		}
+
+		if (buyPrice != 0 && buyPrice <= sellPrice) {
+			return CreationResult.buyLessThanSellPrice();
+		}
+
+		Shop shop = new PlayerShop(
+			plugin,
+			itemFrame,
+			owner,
+			itemFrame.getItem().asQuantity(Shop.getAmountOrFallback(itemFrame.getItem(), amount)),
+			buyPrice,
+			sellPrice
+		);
+		
+		return CreationResult.success(shop);
+	}
+	
+	// Used by ShopRepository
+	public PlayerShop(Plugin plugin, ItemFrame itemFrame, byte[] owner, ItemStack product, double buyPrice, double sellPrice) {
+		super(plugin, itemFrame, product, buyPrice, sellPrice);
+		this.owner = deserializeOfflinePlayer(owner);
+	}
+
+	private PlayerShop(Plugin plugin, ItemFrame itemFrame, OfflinePlayer owner, ItemStack product, double buyPrice, double sellPrice) {
 		super(plugin, itemFrame, product, buyPrice, sellPrice);
 		this.owner = owner;
 	}
@@ -54,7 +98,7 @@ public final class PlayerShop extends Shop {
 		return PlayerShop.isHolderBlockValid(this.itemFrame);
 	}
 
-	public static boolean isHolderBlockValid(ItemFrame itemFrame) {
+	private static boolean isHolderBlockValid(ItemFrame itemFrame) {
 		return Shop.getBlockHolding(itemFrame).getState() instanceof Container container && PlayerShop.isAllowedContainer(container);
 	}
 
@@ -128,12 +172,35 @@ public final class PlayerShop extends Shop {
 	}
 	
 	@Override
-	protected Object getOwner() {
-		return this.owner;
+	protected byte[] getOwner() {
+		return serializeOfflinePlayer(this.owner);
 	}
 
 	@Override
 	public Optional<String> getOwnerName() {
 		return Optional.ofNullable(this.owner.getName());
+	}
+	
+	private static byte[] serializeOfflinePlayer(OfflinePlayer player) {
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+		try (var objectOutput = new BukkitObjectOutputStream(outputStream)) {
+			objectOutput.writeObject(player);
+
+			return outputStream.toByteArray();
+		} catch (IOException e) {
+			return new byte[] {};
+		}
+	}
+
+	private static OfflinePlayer deserializeOfflinePlayer(byte[] data) {
+		ByteArrayInputStream inputStream = new ByteArrayInputStream(data);
+
+		try (var objectInput = new BukkitObjectInputStream(inputStream)) {
+			return (OfflinePlayer) objectInput.readObject();
+
+		} catch (IOException | ClassNotFoundException e) {
+			return null;
+		}
 	}
 }
